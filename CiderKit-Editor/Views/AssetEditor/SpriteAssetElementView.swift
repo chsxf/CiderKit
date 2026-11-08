@@ -2,8 +2,8 @@ import AppKit
 import CiderKit_Engine
 import CoreGraphics
 
-public class SpriteAssetElementView : TransformAssetElementView, LabelledColorWellDelegate, FloatSliderDelegate {
-    
+public class SpriteAssetElementView : BaseAssetElementView<SpriteAssetElement>, LabelledColorWellDelegate, FloatSliderDelegate {
+
     private let xWorldOffsetField: FloatField
     private let yWorldOffsetField: FloatField
     private let zWorldOffsetField: FloatField
@@ -22,7 +22,7 @@ public class SpriteAssetElementView : TransformAssetElementView, LabelledColorWe
     private let colorWell: LabelledColorWell
     private let colorBlendField: FloatSlider
     
-    required init(assetDescription: AssetDescription, element: TransformAssetElement) {
+    required init(assetDescription: AssetDescription, element: SpriteAssetElement) {
         xWorldOffsetField = FloatField(title: "X", step: 0.1)
         yWorldOffsetField = FloatField(title: "Y", step: 0.1)
         zWorldOffsetField = FloatField(title: "Z", step: 0.1)
@@ -135,17 +135,19 @@ public class SpriteAssetElementView : TransformAssetElementView, LabelledColorWe
 
         self.window?.beginSheet(window) { responseCode in
             if responseCode == .OK {
-                if let locator = selectorView.getResult(), let elementViewDelegate = self.elementViewDelegate, let spriteElement = self.element as? SpriteAssetElement {
+                if var element = self.element, let locator = selectorView.getResult(), let elementViewDelegate = self.elementViewDelegate {
                     self.spriteField.stringValue = locator.description
                     self.removeSpriteButton.isEnabled = true
                     
-                    if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .sprite, for: spriteElement.uuid) {
+                    if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .sprite, for: element.uuid) {
                         key.set(stringValue: locator.description)
                     }
                     else {
-                        spriteElement.spriteLocator = locator
+                        element.spriteLocator = locator
+                        self.assetDescription!.replace(element: element.uuid, with: element)
+                        self.element = element
                     }
-                    elementViewDelegate.update(element: spriteElement)
+                    self.updateElement()
                 }
             }
         }
@@ -153,132 +155,154 @@ public class SpriteAssetElementView : TransformAssetElementView, LabelledColorWe
     
     @objc
     private func removeSprite() {
-        if let elementViewDelegate, let spriteElement = element as? SpriteAssetElement {
+        if var element, let elementViewDelegate {
             spriteField.stringValue = "None"
             removeSpriteButton.isEnabled = false
             
-            if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .sprite, for: spriteElement.uuid) {
+            if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .sprite, for: element.uuid) {
                 key.set(stringValue: "")
             }
             else {
-                spriteElement.spriteLocator = nil
+                element.spriteLocator = nil
+                assetDescription!.replace(element: element.uuid, with: element)
+                self.element = element
             }
-            elementViewDelegate.update(element: spriteElement)
+            updateElement()
         }
     }
     
     func labelledColorWell(_ colorWell: LabelledColorWell, colorChanged color: CGColor) {
-        if let elementViewDelegate, let spriteElement = element as? SpriteAssetElement {
-            if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .color, for: spriteElement.uuid) {
+        if var element, let elementViewDelegate {
+            if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .color, for: element.uuid) {
                 key.set(colorValue: color)
             }
             else {
-                spriteElement.color = color
+                element.color = color
+                assetDescription!.replace(element: element.uuid, with: element)
+                self.element = element
             }
-            elementViewDelegate.update(element: spriteElement)
+            updateElement()
         }
     }
     
     func floatSlider(_ slider: FloatSlider, valueChanged newValue: Float) {
-        if let elementViewDelegate, let spriteElement = element as? SpriteAssetElement {
-            if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .colorBlendFactor, for: spriteElement.uuid) {
+        if var element, let elementViewDelegate {
+            if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .colorBlendFactor, for: element.uuid) {
                 key.set(floatValue: newValue)
             }
             else {
-                spriteElement.colorBlend = newValue
+                element.colorBlend = newValue
+                assetDescription!.replace(element: element.uuid, with: element)
+                self.element = element
             }
-            elementViewDelegate.update(element: spriteElement)
+            updateElement()
         }
     }
     
     override func floatField(_ field: FloatField, valueChanged newValue: Float) {
         switch field {
         case xWorldOffsetField:
-            if let elementViewDelegate, let spriteElement = element as? SpriteAssetElement {
-                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .xVolumeWorldOffset, for: spriteElement.uuid) {
+            if var element, let elementViewDelegate {
+                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .xVolumeWorldOffset, for: element.uuid) {
                     key.set(floatValue: xWorldOffsetField.value)
                 }
                 else {
-                    spriteElement.volumeWorldOffset.x = xWorldOffsetField.value
+                    element.volumeWorldOffset.x = xWorldOffsetField.value
+                    assetDescription!.replace(element: element.uuid, with: element)
+                    self.element = element
                 }
-                elementViewDelegate.update(element: spriteElement)
+                updateElement()
             }
             
         case yWorldOffsetField:
-            if let elementViewDelegate, let spriteElement = element as? SpriteAssetElement {
-                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .yVolumeWorldOffset, for: spriteElement.uuid) {
+            if var element, let elementViewDelegate {
+                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .yVolumeWorldOffset, for: element.uuid) {
                     key.set(floatValue: yWorldOffsetField.value)
                 }
                 else {
-                    spriteElement.volumeWorldOffset.y = yWorldOffsetField.value
+                    element.volumeWorldOffset.y = yWorldOffsetField.value
+                    assetDescription!.replace(element: element.uuid, with: element)
+                    self.element = element
                 }
-                elementViewDelegate.update(element: spriteElement)
+                updateElement()
             }
             
         case zWorldOffsetField:
-            if let elementViewDelegate, let spriteElement = element as? SpriteAssetElement {
-                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .zVolumeWorldOffset, for: spriteElement.uuid) {
+            if var element, let elementViewDelegate {
+                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .zVolumeWorldOffset, for: element.uuid) {
                     key.set(floatValue: zWorldOffsetField.value)
                 }
                 else {
-                    spriteElement.volumeWorldOffset.z = zWorldOffsetField.value
+                    element.volumeWorldOffset.z = zWorldOffsetField.value
+                    assetDescription!.replace(element: element.uuid, with: element)
+                    self.element = element
                 }
-                elementViewDelegate.update(element: spriteElement)
+                updateElement()
             }
             
         case xWorldSizeField:
-            if let elementViewDelegate, let spriteElement = element as? SpriteAssetElement {
-                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .xVolumeWorldSize, for: spriteElement.uuid) {
+            if var element, let elementViewDelegate {
+                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .xVolumeWorldSize, for: element.uuid) {
                     key.set(floatValue: xWorldSizeField.value)
                 }
                 else {
-                    spriteElement.volumeWorldSize.x = xWorldSizeField.value
+                    element.volumeWorldSize.x = xWorldSizeField.value
+                    assetDescription!.replace(element: element.uuid, with: element)
+                    self.element = element
                 }
-                elementViewDelegate.update(element: spriteElement)
+                updateElement()
             }
             
         case yWorldSizeField:
-            if let elementViewDelegate, let spriteElement = element as? SpriteAssetElement {
-                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .yVolumeWorldSize, for: spriteElement.uuid) {
+            if var element, let elementViewDelegate {
+                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .yVolumeWorldSize, for: element.uuid) {
                     key.set(floatValue: yWorldSizeField.value)
                 }
                 else {
-                    spriteElement.volumeWorldSize.y = yWorldSizeField.value
+                    element.volumeWorldSize.y = yWorldSizeField.value
+                    assetDescription!.replace(element: element.uuid, with: element)
+                    self.element = element
                 }
-                elementViewDelegate.update(element: spriteElement)
+                updateElement()
             }
             
         case zWorldSizeField:
-            if let elementViewDelegate, let spriteElement = element as? SpriteAssetElement {
-                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .zVolumeWorldSize, for: spriteElement.uuid) {
+            if var element, let elementViewDelegate {
+                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .zVolumeWorldSize, for: element.uuid) {
                     key.set(floatValue: zWorldSizeField.value)
                 }
                 else {
-                    spriteElement.volumeWorldSize.z = zWorldSizeField.value
+                    element.volumeWorldSize.z = zWorldSizeField.value
+                    assetDescription!.replace(element: element.uuid, with: element)
+                    self.element = element
                 }
-                elementViewDelegate.update(element: spriteElement)
+                updateElement()
             }
             
         case xAnchorField:
-            if let elementViewDelegate, let spriteElement = element as? SpriteAssetElement {
-                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .xAnchorPoint, for: spriteElement.uuid) {
+            if var element, let elementViewDelegate {
+                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .xAnchorPoint, for: element.uuid) {
                     key.set(floatValue: xAnchorField.value)
                 }
                 else {
-                    spriteElement.anchorPoint.x = CGFloat(xAnchorField.value)
+                    element.anchorPoint.x = CGFloat(xAnchorField.value)
+                    assetDescription!.replace(element: element.uuid, with: element)
+                    self.element = element
                 }
-                elementViewDelegate.update(element: spriteElement)
+                updateElement()
             }
             
         case yAnchorField:
-            if let elementViewDelegate, let spriteElement = element as? SpriteAssetElement {
-                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .yAnchorPoint, for: spriteElement.uuid) {
+            if var element, let elementViewDelegate {
+                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .yAnchorPoint, for: element.uuid) {
                     key.set(floatValue: yAnchorField.value)
                 }
                 else {
-                    spriteElement.anchorPoint.y = CGFloat(yAnchorField.value)
+                    element.anchorPoint.y = CGFloat(yAnchorField.value)
+                    assetDescription!.replace(element: element.uuid, with: element)
+                    self.element = element
                 }
-                elementViewDelegate.update(element: spriteElement)
+                updateElement()
             }
             
         default:

@@ -13,7 +13,7 @@ class AssetDescriptionOutlineDataSource: NSObject, NSOutlineViewDataSource {
         if item == nil {
             return 1
         }
-        else if let element = item as? TransformAssetElement {
+        else if let element = item as? any AssetElement {
             return element.children.count
         }
         return 0
@@ -24,13 +24,13 @@ class AssetDescriptionOutlineDataSource: NSObject, NSOutlineViewDataSource {
             return asset.rootElement
         }
         else {
-            let element = item as! TransformAssetElement
-            return element.children[index]
+            let element = item as! any AssetElement
+            return element.children[index].ref
         }
     }
     
     func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool {
-        !(item as! TransformAssetElement).children.isEmpty
+        !(item as! any AssetElement).children.isEmpty
     }
     
     func outlineView(_ outlineView: NSOutlineView, objectValueFor tableColumn: NSTableColumn?, byItem item: Any?) -> Any? { nil }

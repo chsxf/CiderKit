@@ -17,7 +17,7 @@ final class AssetDescriptionView: NSView, NSOutlineViewDelegate, NSTextFieldDele
     
     private var nameField: NSTextField? = nil
     
-    public private(set) weak var selectedAssetElement: TransformAssetElement? = nil {
+    public private(set) var selectedAssetElement: any AssetElement? = nil {
         didSet {
             if oldValue?.type != selectedAssetElement?.type {
                 if let existingElementView = elementView {
@@ -43,15 +43,15 @@ final class AssetDescriptionView: NSView, NSOutlineViewDelegate, NSTextFieldDele
                 addButton?.contextMenu = buildAddElementMenu()
                 skView?.showBoundingBox(for: selectedAssetElement)
             }
-            
+
             elementView?.assetDescription = assetDescription
-            elementView?.element = selectedAssetElement
+            elementView?.setElement(selectedAssetElement)
         }
     }
     
     private let elementViewContainer: NSView
     
-    private weak var elementView: TransformAssetElementView? = nil
+    private weak var elementView: any AssetElementView? = nil
     private weak var animationView: AssetAnimationView? = nil
     
     private var outlineDataSource: AssetDescriptionOutlineDataSource? = nil
@@ -125,14 +125,14 @@ final class AssetDescriptionView: NSView, NSOutlineViewDelegate, NSTextFieldDele
         ])
     }
     
-    private func buildElementView(from element: TransformAssetElement, assetDescription: AssetDescription, container: NSView) -> TransformAssetElementView {
+    private func buildElementView(from element: any AssetElement, assetDescription: AssetDescription, container: NSView) -> any AssetElementView {
         let type = try! AssetElementViewTypeRegistry.get(named: element.type)
-        let newElementView = type.init(assetDescription: assetDescription, element: element)
+        let newElementView = try! type.createView(assetDescription: assetDescription, element: element)
         newElementView.elementViewDelegate = self
         newElementView.animationControlDelegate = animationView
-        
-        container.addSubview(newElementView)
-        
+
+        container.addSubview(newElementView.asNSView())
+
         addConstraints([
             NSLayoutConstraint(item: newElementView, attribute: .top, relatedBy: .equal, toItem: container, attribute: .top, multiplier: 1, constant: 0),
             NSLayoutConstraint(item: newElementView, attribute: .right, relatedBy: .equal, toItem: container, attribute: .right, multiplier: 1, constant: 0),
@@ -261,8 +261,8 @@ final class AssetDescriptionView: NSView, NSOutlineViewDelegate, NSTextFieldDele
     @objc
     private func addElement(_ sender: NSMenuItem) {
         guard
-            let type = sender.representedObject as? TransformAssetElement.Type,
-            let item = outline!.item(atRow: outline!.selectedRow) as? TransformAssetElement
+            let type = sender.representedObject as? any AssetElement.Type,
+            var item = outline!.item(atRow: outline!.selectedRow) as? any AssetElement
         else { return }
         
         let newChild = type.init(name: "New \(type.typeLabel)")
@@ -279,10 +279,13 @@ final class AssetDescriptionView: NSView, NSOutlineViewDelegate, NSTextFieldDele
     
     @objc
     private func removeAssetElement() {
-        guard let item = outline!.item(atRow: outline!.selectedRow) as? TransformAssetElement, !item.isRoot else { return }
-        
+        guard
+            let item = outline!.item(atRow: outline!.selectedRow) as? any AssetElement,
+            !item.isRoot
+        else { return }
+
         let parent = item.parent
-        item.removeFromParent()
+        assetDescription!.remove(element: item.uuid)
         outline!.reloadItem(parent, reloadChildren: true)
         let row = outline!.row(forItem: parent)
         outline!.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
@@ -308,7 +311,7 @@ final class AssetDescriptionView: NSView, NSOutlineViewDelegate, NSTextFieldDele
         return assetDescription.getAnimationKey(trackType: trackType, for: elementUUID, in: animationName, at: animationView.currentAnimationFrame)
     }
     
-    public func update(element: TransformAssetElement) {
+    public func update(element: any AssetElement) {
         if let skView {
             skView.updateElement(element)
             skView.showBoundingBox(for: element)
@@ -316,37 +319,36 @@ final class AssetDescriptionView: NSView, NSOutlineViewDelegate, NSTextFieldDele
     }
     
     func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
-        let element = item as! TransformAssetElement
+        let element = item as! any AssetElement
         return NSTextField(labelWithString: element.name)
     }
     
     func outlineViewSelectionDidChange(_ notification: Notification) {
-        if let selectedItem = outline?.item(atRow: outline!.selectedRow) as? TransformAssetElement {
+        if let selectedItem = outline?.item(atRow: outline!.selectedRow) as? any AssetElement {
             removeButton?.isEnabled = !selectedItem.isRoot
             selectedAssetElement = selectedItem
         }
     }
     
-    func elementView(_ view: TransformAssetElementView, assetWFootprintChanged footprint: Int) {
+    func elementView(_ view: any AssetElementView, assetWFootprintChanged footprint: Int) {
         if let assetDescription, let skView {
             assetDescription.footprint.x = UInt32(footprint)
             skView.setFootprintGrid(assetDescription.footprint)
         }
     }
     
-    func elementView(_ view: TransformAssetElementView, assetHFootprintChanged footprint: Int) {
+    func elementView(_ view: any AssetElementView, assetHFootprintChanged footprint: Int) {
         if let assetDescription, let skView {
             assetDescription.footprint.y = UInt32(footprint)
             skView.setFootprintGrid(assetDescription.footprint)
         }
     }
     
-    func elementView(_ view: TransformAssetElementView, nameChanged newName: String) {
-        if let selectedItem = outline?.item(atRow: outline!.selectedRow) as? TransformAssetElement {
-            if !selectedItem.isRoot {
-                selectedItem.name = newName
-                outline!.reloadItem(selectedItem, reloadChildren: false)
-            }
+    func elementView(_ view: any AssetElementView, nameChanged newName: String) {
+        if var selectedItem = outline?.item(atRow: outline!.selectedRow) as? any AssetElement, !selectedItem.isRoot {
+            selectedItem.name = newName
+            assetDescription!.replace(element: selectedItem.uuid, with: selectedItem)
+            outline!.reloadItem(selectedItem, reloadChildren: false)
         }
     }
     
@@ -376,20 +378,20 @@ final class AssetDescriptionView: NSView, NSOutlineViewDelegate, NSTextFieldDele
         }
         else {
             for child in assetDescription.rootElement.children {
-                addElementMenu(child, parent: assetDescription.rootElement, menu: menu)
+                addElementMenu(child.ref, parent: assetDescription.rootElement, menu: menu)
             }
         }
         
         return menu
     }
     
-    private func addElementMenu(_ element: TransformAssetElement, parent: TransformAssetElement, menu: NSMenu) {
+    private func addElementMenu(_ element: any AssetElement, parent: any AssetElement, menu: NSMenu) {
         let elementItem = NSMenuItem(title: element.name, action: nil, keyEquivalent: "")
         
         let elementMenu = NSMenu()
         if !element.children.isEmpty {
             for child in element.children {
-                addElementMenu(child, parent: element, menu: elementMenu)
+                addElementMenu(child.ref, parent: element, menu: elementMenu)
             }
             elementMenu.addItem(NSMenuItem.separator())
         }

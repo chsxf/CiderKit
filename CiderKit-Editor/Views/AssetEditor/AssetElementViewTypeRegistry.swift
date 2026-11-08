@@ -7,11 +7,11 @@ public enum AssetElementViewTypeRegistryErrors: Error {
 
 public final class AssetElementViewTypeRegistry {
     
-    private static var registry: [String:TransformAssetElementView.Type] = [:]
-    
-    public static var allRegistered: [TransformAssetElementView.Type] = [TransformAssetElementView.Type](registry.values)
-    
-    public static func register(type: TransformAssetElementView.Type, named name: String) throws {
+    private static var registry: [String: any AssetElementView.Type] = [:]
+
+    static var allRegistered: [any AssetElementView.Type] = [any AssetElementView.Type](registry.values)
+
+    static func register(type: any AssetElementView.Type, named name: String) throws {
         guard registry[name] == nil else {
             throw AssetElementViewTypeRegistryErrors.alreadyRegisterd
         }
@@ -19,7 +19,7 @@ public final class AssetElementViewTypeRegistry {
         registry[name] = type
     }
     
-    static func get(named name: String) throws -> TransformAssetElementView.Type {
+    static func get(named name: String) throws -> any AssetElementView.Type {
         guard let type = registry[name] else {
             throw AssetElementViewTypeRegistryErrors.unknownType(name: name)
         }

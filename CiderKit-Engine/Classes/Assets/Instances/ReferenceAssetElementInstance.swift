@@ -1,8 +1,8 @@
 import SpriteKit
 
-public final class ReferenceAssetElementInstance: TransformAssetElementInstance {
-    
-    public let referenceElement: ReferenceAssetElement
+public final class ReferenceAssetElementInstance: BaseAssetElementInstance<ReferenceAssetElement> {
+
+    public let referenceElement: SendableRef<ReferenceAssetElement>
     
     public private(set) var referencedAssetInstance: AssetInstance? = nil
     
@@ -16,7 +16,7 @@ public final class ReferenceAssetElementInstance: TransformAssetElementInstance 
         return referencedAnimationName
     }
     
-    public init(element: ReferenceAssetElement) {
+    public override init(element: SendableRef<ReferenceAssetElement>) {
         referenceElement = element
         
         super.init(element: element)
@@ -59,7 +59,7 @@ public final class ReferenceAssetElementInstance: TransformAssetElementInstance 
         referencedAssetInstance.currentAnimationName.overriddenValue = referenceElement.animationName
     }
     
-    public func getSKActionsByElement(with maxDuration: TimeInterval) -> [TransformAssetElement: SKAction]? {
+    public func getSKActionsByElement(with maxDuration: TimeInterval) -> [AssetElementHashableProxy: SKAction]? {
         guard let actualAnimationName else { return nil }
         return referencedAssetInstance?.getSKActionsByElement(in: actualAnimationName, with: maxDuration)
     }

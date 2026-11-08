@@ -1,7 +1,7 @@
 public struct AssetElementAnimationSnapshot {
     
     public let frame: UInt
-    public let element: TransformAssetElement
+    public let element: any AssetElement
     public let animatedValues: [AssetAnimationTrackType: Any]
     
     public subscript(trackType: AssetAnimationTrackType) -> Any? {
