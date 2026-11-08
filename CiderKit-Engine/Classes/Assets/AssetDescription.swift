@@ -57,7 +57,7 @@ public class AssetDescription: Identifiable, Codable, ObservableObject {
         rootElement = clonedAssetDescription.rootElement
 
         var map = [UUID: UUID]()
-        remapElementUUIDs(for: rootElement, map: &map)
+        rootElement = rootElement.withRenewedUUIDs(map: &map)
         for (_, animation) in animations {
             animation.remapElementUUIDs(map: map)
         }
@@ -96,20 +96,12 @@ public class AssetDescription: Identifiable, Codable, ObservableObject {
         }
     }
     
-    private func remapElementUUIDs(for element: TransformAssetElement, map: inout [UUID: UUID]) {
-        map[element.uuid] = element.renewUUID()
-
-        for childElement in element.children {
-            remapElementUUIDs(for: childElement, map: &map)
-        }
-    }
-
     @MainActor
     public func instantiate() -> AssetInstance {
         AssetInstance(assetDescription: self, horizontallyFlipped: false)
     }
     
-    public func getElement(uuid: UUID) -> TransformAssetElement? { rootElement.getElement(uuid: uuid) }
+    public func getElement(uuid: UUID) -> any AssetElement? { rootElement.getElement(uuid: uuid) }
     
     public func getElementOrder(uuid: UUID) -> Int? { rootElement.getElementRelativeOrder(uuid: uuid) }
     
@@ -142,7 +134,7 @@ public class AssetDescription: Identifiable, Codable, ObservableObject {
         return getAnimationSnapshot(for: element, in: animationName, at: frame)
     }
     
-    public func getAnimationSnapshot(for element: TransformAssetElement, in animationName: String?, at frame: UInt) -> AssetElementAnimationSnapshot {
+    public func getAnimationSnapshot(for element: any AssetElement, in animationName: String?, at frame: UInt) -> AssetElementAnimationSnapshot {
         var animatedValues = [AssetAnimationTrackType: Any]()
         
         if let animationName, let animation = animations[animationName] {
@@ -167,7 +159,7 @@ public class AssetDescription: Identifiable, Codable, ObservableObject {
         return referencedAssets.allSatisfy { self.canAddAsset($0) }
     }
     
-    private func getReferencedAssets(from element: TransformAssetElement) -> Set<AssetLocator> {
+    private func getReferencedAssets(from element: any AssetElement) -> Set<AssetLocator> {
         var references = Set<AssetLocator>()
         
         if let referenceElement = element as? ReferenceAssetElement, let reference = referenceElement.assetLocator {
@@ -175,7 +167,7 @@ public class AssetDescription: Identifiable, Codable, ObservableObject {
         }
         
         for child in element.children {
-            let childReferences = getReferencedAssets(from: child)
+            let childReferences = getReferencedAssets(from: child.ref)
             references.formUnion(childReferences)
         }
         

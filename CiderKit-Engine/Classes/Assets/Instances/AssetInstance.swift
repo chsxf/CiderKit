@@ -52,13 +52,13 @@ open class AssetInstance : TransformAssetElementInstance {
 
     public override var horizontallyFlippedBySelf: Bool { placement.horizontallyFlipped || super.horizontallyFlippedBySelf }
     
-    private var elementInstancesByUUID: [UUID: TransformAssetElementInstance] = [:]
+    private var elementInstancesByUUID: [UUID: any AssetElementInstance] = [:]
     private var referenceElementInstancesByUUID: [UUID: ReferenceAssetElementInstance] = [:]
 
     private var notificationTask: Task<Void, Never>? = nil
 
-    public subscript(element: TransformAssetElement) -> TransformAssetElementInstance? { elementInstancesByUUID[element.uuid] }
-    
+    public subscript(element: any AssetElement) -> any AssetElementInstance? { elementInstancesByUUID[element.uuid] }
+
     public convenience init(assetDescription: AssetDescription, horizontallyFlipped: Bool, atWorldPosition worldPosition: WorldPosition = WorldPosition(), offsetNodeByWorldPosition: Bool = true) {
         let placement = AssetPlacement(assetLocator: assetDescription.locator, horizontallyFlipped: horizontallyFlipped, position: worldPosition.mapPosition)
         self.init(placement: placement, offsetNodeByWorldPosition: offsetNodeByWorldPosition)!
@@ -80,7 +80,7 @@ open class AssetInstance : TransformAssetElementInstance {
         currentAnimationName = OverridableValue(nil)
         currentFrame = OverridableValue(0)
 
-        super.init(element: assetDescription.rootElement)
+        super.init(element: SendableRef(assetDescription.rootElement))
         
         createNode(atWorldPosition: worldPosition)
         node!.zPosition = 1
@@ -89,7 +89,7 @@ open class AssetInstance : TransformAssetElementInstance {
         
         let newWorldPosition = worldPosition + assetDescription.rootElement.worldOffset
         for child in assetDescription.rootElement.children {
-            try! instantiateElement(element: child, parent: self, atWorldPosition: newWorldPosition)
+            try! instantiateElement(element: child.ref, parent: self, atWorldPosition: newWorldPosition)
         }
 
         notificationTask = setupNotifications()
@@ -115,7 +115,7 @@ open class AssetInstance : TransformAssetElementInstance {
         }
     }
 
-    private func instantiateElement(element: TransformAssetElement, parent: TransformAssetElementInstance, atWorldPosition worldPosition: WorldPosition) throws {
+    private func instantiateElement(element: any AssetElement, parent: any AssetElementInstance, atWorldPosition worldPosition: WorldPosition) throws {
         guard elementInstancesByUUID[element.uuid] == nil else { throw AssetInstanceErrors.duplicateUUID }
         
         let elementInstance = element.instantiate()
@@ -129,13 +129,13 @@ open class AssetInstance : TransformAssetElementInstance {
         
         let newWorldPosition = worldPosition + element.worldOffset
         for child in element.children {
-            try instantiateElement(element: child, parent: elementInstance, atWorldPosition: newWorldPosition)
+            try instantiateElement(element: child.ref, parent: elementInstance, atWorldPosition: newWorldPosition)
         }
     }
     
     public func instantiateElement(element: TransformAssetElement) throws {
         guard
-            let parentElement = element.parent,
+            let parentElement = element.parent.ref,
             let parentElementInstance = elementInstancesByUUID[parentElement.uuid]
         else {
             throw AssetInstanceErrors.unknownUUID
@@ -148,13 +148,13 @@ open class AssetInstance : TransformAssetElementInstance {
         self[element]?.removeFromParent()
     }
     
-    public func remove(elementInstance: TransformAssetElementInstance) {
-        elementInstancesByUUID[elementInstance.element.uuid] = nil
-        referenceElementInstancesByUUID[elementInstance.element.uuid] = nil
+    public func remove(elementInstance: any AssetElementInstance) {
+        elementInstancesByUUID[elementInstance.elementUUID] = nil
+        referenceElementInstancesByUUID[elementInstance.elementUUID] = nil
     }
     
     @discardableResult
-    public func playSKAction(_ action: SKAction, on element: TransformAssetElement) -> Bool {
+    public func playSKAction(_ action: SKAction, on element: any AssetElement) -> Bool {
         if let elementInstance = elementInstancesByUUID[element.uuid] {
             elementInstance.node?.run(action)
             return true
@@ -194,7 +194,7 @@ open class AssetInstance : TransformAssetElementInstance {
         }
     }
     
-    public final func applyDefaults(for element: TransformAssetElement) {
+    public final func applyDefaults(for element: any AssetElement) {
         elementInstancesByUUID[element.uuid]?.applyDefaults()
     }
     
@@ -227,14 +227,15 @@ open class AssetInstance : TransformAssetElementInstance {
         instance.update(animationSnapshot: animationSnapshot)
     }
     
-    public func getSKActionsByElement(in animationName: String, with expectedDuration: TimeInterval? = nil) -> [TransformAssetElement:SKAction]? {
+    public func getSKActionsByElement(in animationName: String, with expectedDuration: TimeInterval? = nil) -> [AssetElementHashableProxy: SKAction]? {
         guard let animationData = assetDescription.animations[animationName] else { return nil }
 
         var maxTrackDuration: TimeInterval = 0
-        var elements = Set<TransformAssetElement>()
+        var elementProxies = Set<AssetElementHashableProxy>()
         for (identifier, track) in animationData.animationTracks {
             if track.hasAnyKey {
-                elements.insert(assetDescription.getElement(uuid: identifier.elementUUID)!)
+                let proxy = AssetElementHashableProxy(element: assetDescription.getElement(uuid: identifier.elementUUID)!)
+                elementProxies.insert(proxy)
                 if track.duration > maxTrackDuration {
                     maxTrackDuration = track.duration
                 }
@@ -242,10 +243,10 @@ open class AssetInstance : TransformAssetElementInstance {
         }
         
         let expectedDurationForActions = expectedDuration ?? maxTrackDuration
-        var result = [TransformAssetElement:SKAction]()
-        for element in elements {
-            if let elementActions = getSKAction(for: element, in: animationName, with: expectedDurationForActions) {
-                result[element] = elementActions
+        var result = [AssetElementHashableProxy: SKAction]()
+        for proxy in elementProxies {
+            if let elementActions = getSKAction(for: proxy.assetElement, in: animationName, with: expectedDurationForActions) {
+                result[proxy] = elementActions
             }
         }
         
@@ -258,7 +259,7 @@ open class AssetInstance : TransformAssetElementInstance {
         return result.isEmpty ? nil : result
     }
     
-    public func getSKAction(for element: TransformAssetElement, in animationName: String, with expectedDuration: TimeInterval) -> SKAction? {
+    public func getSKAction(for element: any AssetElement, in animationName: String, with expectedDuration: TimeInterval) -> SKAction? {
         guard
             let animation = assetDescription.animations[animationName],
             let elementInstance = self[element]

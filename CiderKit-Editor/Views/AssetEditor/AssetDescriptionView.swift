@@ -17,7 +17,7 @@ final class AssetDescriptionView: NSView, NSOutlineViewDelegate, NSTextFieldDele
     
     private var nameField: NSTextField? = nil
     
-    public private(set) weak var selectedAssetElement: TransformAssetElement? = nil {
+    public private(set) var selectedAssetElement: any AssetElement? = nil {
         didSet {
             if oldValue?.type != selectedAssetElement?.type {
                 if let existingElementView = elementView {
