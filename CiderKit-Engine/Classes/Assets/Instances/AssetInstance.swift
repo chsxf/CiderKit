@@ -89,7 +89,7 @@ open class AssetInstance : TransformAssetElementInstance {
         
         let newWorldPosition = worldPosition + assetDescription.rootElement.worldOffset
         for child in assetDescription.rootElement.children {
-            try! instantiateElement(element: child, parent: self, atWorldPosition: newWorldPosition)
+            try! instantiateElement(element: child.ref, parent: self, atWorldPosition: newWorldPosition)
         }
 
         notificationTask = setupNotifications()
@@ -115,7 +115,7 @@ open class AssetInstance : TransformAssetElementInstance {
         }
     }
 
-    private func instantiateElement(element: TransformAssetElement, parent: TransformAssetElementInstance, atWorldPosition worldPosition: WorldPosition) throws {
+    private func instantiateElement(element: any AssetElement, parent: any AssetElementInstance, atWorldPosition worldPosition: WorldPosition) throws {
         guard elementInstancesByUUID[element.uuid] == nil else { throw AssetInstanceErrors.duplicateUUID }
         
         let elementInstance = element.instantiate()
@@ -135,7 +135,7 @@ open class AssetInstance : TransformAssetElementInstance {
     
     public func instantiateElement(element: TransformAssetElement) throws {
         guard
-            let parentElement = element.parent,
+            let parentElement = element.parent.ref,
             let parentElementInstance = elementInstancesByUUID[parentElement.uuid]
         else {
             throw AssetInstanceErrors.unknownUUID
@@ -148,9 +148,9 @@ open class AssetInstance : TransformAssetElementInstance {
         self[element]?.removeFromParent()
     }
     
-    public func remove(elementInstance: TransformAssetElementInstance) {
-        elementInstancesByUUID[elementInstance.element.uuid] = nil
-        referenceElementInstancesByUUID[elementInstance.element.uuid] = nil
+    public func remove(elementInstance: any AssetElementInstance) {
+        elementInstancesByUUID[elementInstance.elementUUID] = nil
+        referenceElementInstancesByUUID[elementInstance.elementUUID] = nil
     }
     
     @discardableResult

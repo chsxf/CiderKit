@@ -3,6 +3,9 @@ import SpriteKit
 @MainActor
 public protocol AssetElementInstance: AnyObject {
 
+    var uuid: UUID { get }
+    var elementUUID: UUID { get }
+
     var parent: any AssetElementInstance? { get set }
     var children: [any AssetElementInstance] { get set }
     var assetInstance: AssetInstance? { get }

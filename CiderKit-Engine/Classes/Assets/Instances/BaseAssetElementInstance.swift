@@ -3,10 +3,11 @@ import SpriteKit
 open class BaseAssetElementInstance<T: AssetElement>: AssetElementInstance {
 
     public let uuid = UUID()
-    
+
     public var assetInstance: AssetInstance? { (self as? AssetInstance) ?? parent?.assetInstance }
     
     public let element: SendableRef<T>
+    public var elementUUID: UUID { element.uuid }
     public weak var parent: any AssetElementInstance? = nil
 
     public var children: [any AssetElementInstance] = []
