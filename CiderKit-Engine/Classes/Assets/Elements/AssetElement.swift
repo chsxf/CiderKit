@@ -9,7 +9,7 @@ public typealias AssetElementBaseProperties = (
 
 public protocol AssetElement: Sendable, Hashable, Codable {
 
-    associatedtype InstanceType
+    associatedtype InstanceType: AssetElementInstance
 
     var parent: SendableMutableRef<any AssetElement?> { get }
 

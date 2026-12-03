@@ -172,7 +172,7 @@ public final class AssetAnimationTrack: Codable {
     }
 
     @MainActor
-    public func toSKAction(with expectedDuration: TimeInterval, for elementInstance: TransformAssetElementInstance) -> SKAction? {
+    public func toSKAction(with expectedDuration: TimeInterval, for elementInstance: any AssetElementInstance) -> SKAction? {
         guard
             let firstKey,
             let lastKey,

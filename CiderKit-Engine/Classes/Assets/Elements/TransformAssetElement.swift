@@ -62,7 +62,7 @@ public struct TransformAssetElement: AssetElement {
 
     @MainActor
     public func instantiate() -> TransformAssetElementInstance {
-        TransformAssetElementInstance(element: self)
+        TransformAssetElementInstance(element: SendableRef(self))
     }
     
 }

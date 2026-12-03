@@ -59,7 +59,7 @@ public final class ReferenceAssetElementInstance: BaseAssetElementInstance<Refer
         referencedAssetInstance.currentAnimationName.overriddenValue = referenceElement.animationName
     }
     
-    public func getSKActionsByElement(with maxDuration: TimeInterval) -> [TransformAssetElement: SKAction]? {
+    public func getSKActionsByElement(with maxDuration: TimeInterval) -> [AssetElementHashableProxy: SKAction]? {
         guard let actualAnimationName else { return nil }
         return referencedAssetInstance?.getSKActionsByElement(in: actualAnimationName, with: maxDuration)
     }

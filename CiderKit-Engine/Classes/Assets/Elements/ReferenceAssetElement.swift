@@ -68,7 +68,7 @@ public struct ReferenceAssetElement: AssetElement {
         }
     }
     
-    public func instantiate() -> TransformAssetElementInstance {
-        ReferenceAssetElementInstance(element: self)
+    public func instantiate() -> ReferenceAssetElementInstance {
+        ReferenceAssetElementInstance(element: SendableRef(self))
     }
 }

@@ -218,8 +218,8 @@ public struct SpriteAssetElement: AssetElement {
         }
     }
 
-    public func instantiate() -> TransformAssetElementInstance {
-        SpriteAssetElementInstance(element: self)
+    public func instantiate() -> SpriteAssetElementInstance {
+        SpriteAssetElementInstance(element: SendableRef(self))
     }
     
 }
