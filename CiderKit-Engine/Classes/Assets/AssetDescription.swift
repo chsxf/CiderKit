@@ -57,7 +57,7 @@ public class AssetDescription: Identifiable, Codable, ObservableObject {
         rootElement = clonedAssetDescription.rootElement
 
         var map = [UUID: UUID]()
-        remapElementUUIDs(for: rootElement, map: &map)
+        rootElement = rootElement.withRenewedUUIDs(map: &map)
         for (_, animation) in animations {
             animation.remapElementUUIDs(map: map)
         }
@@ -96,14 +96,6 @@ public class AssetDescription: Identifiable, Codable, ObservableObject {
         }
     }
     
-    private func remapElementUUIDs(for element: any AssetElement, map: inout [UUID: UUID]) {
-        map[element.uuid] = element.renewUUID()
-
-        for childElement in element.children {
-            remapElementUUIDs(for: childElement.ref, map: &map)
-        }
-    }
-
     @MainActor
     public func instantiate() -> AssetInstance {
         AssetInstance(assetDescription: self, horizontallyFlipped: false)

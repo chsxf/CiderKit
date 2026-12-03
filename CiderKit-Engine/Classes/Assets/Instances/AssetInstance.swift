@@ -154,7 +154,7 @@ open class AssetInstance : TransformAssetElementInstance {
     }
     
     @discardableResult
-    public func playSKAction(_ action: SKAction, on element: TransformAssetElement) -> Bool {
+    public func playSKAction(_ action: SKAction, on element: any AssetElement) -> Bool {
         if let elementInstance = elementInstancesByUUID[element.uuid] {
             elementInstance.node?.run(action)
             return true
@@ -194,7 +194,7 @@ open class AssetInstance : TransformAssetElementInstance {
         }
     }
     
-    public final func applyDefaults(for element: TransformAssetElement) {
+    public final func applyDefaults(for element: any AssetElement) {
         elementInstancesByUUID[element.uuid]?.applyDefaults()
     }
     

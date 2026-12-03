@@ -3,7 +3,7 @@ import CiderKit_Engine
 
 protocol AssetDescriptionSceneViewDelegate: AnyObject {
     
-    var selectedAssetElement: TransformAssetElement? { get }
+    var selectedAssetElement: any AssetElement? { get }
     
     func descriptionSceneView(_ view: AssetDescriptionSceneView, zoomUpdated newZoomFactor: Int)
     
@@ -305,12 +305,12 @@ class AssetDescriptionSceneView: LitSceneView, ObservableObject {
         
         hideBoundingBox()
         
-        for (element, action) in skactionsByElement {
+        for (proxy, action) in skactionsByElement {
             let initialUpdateAction = SKAction.run {
-                self.assetInstance.applyDefaults(for: element)
+                self.assetInstance.applyDefaults(for: proxy.assetElement)
             }
             let sequence = SKAction.repeatForever(SKAction.sequence([initialUpdateAction, action]))
-            assetInstance.playSKAction(sequence, on: element)
+            assetInstance.playSKAction(sequence, on: proxy.assetElement)
         }
     }
     
@@ -344,7 +344,7 @@ class AssetDescriptionSceneView: LitSceneView, ObservableObject {
         }
     }
     
-    public func showBoundingBox(for element: TransformAssetElement) {
+    public func showBoundingBox(for element: any AssetElement) {
         guard
             element is SpriteAssetElement || element is ReferenceAssetElement,
             let instance = assetInstance[element],

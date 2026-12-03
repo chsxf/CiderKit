@@ -218,4 +218,22 @@ public extension AssetElement {
         }
     }
 
+    internal func withRenewedUUIDs(map: inout [UUID: UUID]) -> Self {
+        var result = self
+
+        if !children.isEmpty {
+            var newChildren = [SendableMutableRef<any AssetElement>]()
+            for child in children {
+                newChildren.append(SendableMutableRef(child.ref.withRenewedUUIDs(map: &map)))
+            }
+            result.children = newChildren
+        }
+
+        let newUUID = UUID()
+        map[result.uuid] = newUUID
+        result.uuid = newUUID
+
+        return result
+    }
+
 }

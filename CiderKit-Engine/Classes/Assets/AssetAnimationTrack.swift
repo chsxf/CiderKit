@@ -56,7 +56,7 @@ public final class AssetAnimationTrack: Codable {
         }
     }
     
-    public func getValue(at frame: UInt, for element: TransformAssetElement? = nil) -> Any? {
+    public func getValue(at frame: UInt, for element: any AssetElement? = nil) -> Any? {
         if !keys.isEmpty {
             if let key = getKey(at: frame) {
                 return AssetAnimationKey.getInterpolatedValue(at: frame, from: key, to: nil)
