@@ -4,11 +4,11 @@ import CoreGraphics
 protocol AssetElementViewDelegate: AnyObject {
     
     func getCurrentAnimationKey(trackType: AssetAnimationTrackType, for elementUUID: UUID) -> AssetAnimationKey?
-    func update(element: TransformAssetElement)
-    
-    func elementView(_ view: TransformAssetElementView, assetWFootprintChanged footprint: Int)
-    func elementView(_ view: TransformAssetElementView, assetHFootprintChanged footprint: Int)
-    
-    func elementView(_ view: TransformAssetElementView, nameChanged newName: String)
-    
+    func update(element: any AssetElement)
+
+    func elementView(_ view: any AssetElementView, assetWFootprintChanged footprint: Int)
+    func elementView(_ view: any AssetElementView, assetHFootprintChanged footprint: Int)
+
+    func elementView(_ view: any AssetElementView, nameChanged newName: String)
+
 }

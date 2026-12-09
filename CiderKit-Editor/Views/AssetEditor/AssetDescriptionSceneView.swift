@@ -520,7 +520,7 @@ class AssetDescriptionSceneView: LitSceneView, ObservableObject {
         currentFrameIndicator.stringValue = "Current Frame: \(animationControlDelegate.currentAnimationFrame)"
     }
     
-    func updateElement(_ element: TransformAssetElement) {
+    func updateElement(_ element: any AssetElement) {
         assetInstance.updateElement(element)
     }
     

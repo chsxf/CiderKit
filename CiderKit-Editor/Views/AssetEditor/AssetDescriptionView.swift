@@ -51,7 +51,7 @@ final class AssetDescriptionView: NSView, NSOutlineViewDelegate, NSTextFieldDele
     
     private let elementViewContainer: NSView
     
-    private weak var elementView: TransformAssetElementView? = nil
+    private weak var elementView: any AssetElementView? = nil
     private weak var animationView: AssetAnimationView? = nil
     
     private var outlineDataSource: AssetDescriptionOutlineDataSource? = nil
@@ -125,14 +125,14 @@ final class AssetDescriptionView: NSView, NSOutlineViewDelegate, NSTextFieldDele
         ])
     }
     
-    private func buildElementView(from element: TransformAssetElement, assetDescription: AssetDescription, container: NSView) -> TransformAssetElementView {
+    private func buildElementView(from element: any AssetElement, assetDescription: AssetDescription, container: NSView) -> any AssetElementView {
         let type = try! AssetElementViewTypeRegistry.get(named: element.type)
-        let newElementView = type.init(assetDescription: assetDescription, element: element)
+        let newElementView = try! type.createView(assetDescription: assetDescription, element: element)
         newElementView.elementViewDelegate = self
         newElementView.animationControlDelegate = animationView
-        
-        container.addSubview(newElementView)
-        
+
+        container.addSubview(newElementView.asNSView())
+
         addConstraints([
             NSLayoutConstraint(item: newElementView, attribute: .top, relatedBy: .equal, toItem: container, attribute: .top, multiplier: 1, constant: 0),
             NSLayoutConstraint(item: newElementView, attribute: .right, relatedBy: .equal, toItem: container, attribute: .right, multiplier: 1, constant: 0),
@@ -308,7 +308,7 @@ final class AssetDescriptionView: NSView, NSOutlineViewDelegate, NSTextFieldDele
         return assetDescription.getAnimationKey(trackType: trackType, for: elementUUID, in: animationName, at: animationView.currentAnimationFrame)
     }
     
-    public func update(element: TransformAssetElement) {
+    public func update(element: any AssetElement) {
         if let skView {
             skView.updateElement(element)
             skView.showBoundingBox(for: element)
@@ -327,21 +327,21 @@ final class AssetDescriptionView: NSView, NSOutlineViewDelegate, NSTextFieldDele
         }
     }
     
-    func elementView(_ view: TransformAssetElementView, assetWFootprintChanged footprint: Int) {
+    func elementView(_ view: any AssetElementView, assetWFootprintChanged footprint: Int) {
         if let assetDescription, let skView {
             assetDescription.footprint.x = UInt32(footprint)
             skView.setFootprintGrid(assetDescription.footprint)
         }
     }
     
-    func elementView(_ view: TransformAssetElementView, assetHFootprintChanged footprint: Int) {
+    func elementView(_ view: any AssetElementView, assetHFootprintChanged footprint: Int) {
         if let assetDescription, let skView {
             assetDescription.footprint.y = UInt32(footprint)
             skView.setFootprintGrid(assetDescription.footprint)
         }
     }
     
-    func elementView(_ view: TransformAssetElementView, nameChanged newName: String) {
+    func elementView(_ view: any AssetElementView, nameChanged newName: String) {
         if let selectedItem = outline?.item(atRow: outline!.selectedRow) as? TransformAssetElement {
             if !selectedItem.isRoot {
                 selectedItem.name = newName
@@ -376,20 +376,20 @@ final class AssetDescriptionView: NSView, NSOutlineViewDelegate, NSTextFieldDele
         }
         else {
             for child in assetDescription.rootElement.children {
-                addElementMenu(child, parent: assetDescription.rootElement, menu: menu)
+                addElementMenu(child.ref, parent: assetDescription.rootElement, menu: menu)
             }
         }
         
         return menu
     }
     
-    private func addElementMenu(_ element: TransformAssetElement, parent: TransformAssetElement, menu: NSMenu) {
+    private func addElementMenu(_ element: any AssetElement, parent: any AssetElement, menu: NSMenu) {
         let elementItem = NSMenuItem(title: element.name, action: nil, keyEquivalent: "")
         
         let elementMenu = NSMenu()
         if !element.children.isEmpty {
             for child in element.children {
-                addElementMenu(child, parent: element, menu: elementMenu)
+                addElementMenu(child.ref, parent: element, menu: elementMenu)
             }
             elementMenu.addItem(NSMenuItem.separator())
         }

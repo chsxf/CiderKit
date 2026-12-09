@@ -20,7 +20,7 @@ public class AssetDescription: Identifiable, Codable, ObservableObject {
     @Published public var name: String
     
     public var rootElement: TransformAssetElement
-    
+
     public var footprint: SIMD2<UInt32>
     
     public var animations: [String: AssetAnimation] = [:]
@@ -57,7 +57,7 @@ public class AssetDescription: Identifiable, Codable, ObservableObject {
         rootElement = clonedAssetDescription.rootElement
 
         var map = [UUID: UUID]()
-        rootElement = rootElement.withRenewedUUIDs(map: &map)
+        rootElement.renewUUIDs(map: &map)
         for (_, animation) in animations {
             animation.remapElementUUIDs(map: map)
         }
@@ -173,5 +173,9 @@ public class AssetDescription: Identifiable, Codable, ObservableObject {
         
         return references
     }
-    
+
+    public func replace(element uuid: UUID, with newElement: any AssetElement) {
+        rootElement.replaceInChildren(elementUUID: uuid, newElement: newElement)
+    }
+
 }

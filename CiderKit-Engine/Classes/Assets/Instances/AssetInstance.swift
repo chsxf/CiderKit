@@ -220,7 +220,7 @@ open class AssetInstance : TransformAssetElementInstance {
         }
     }
     
-    public func updateElement(_ element: TransformAssetElement) {
+    public func updateElement(_ element: any AssetElement) {
         guard let instance = elementInstancesByUUID[element.uuid] else { return }
         
         let animationSnapshot = assetDescription.getAnimationSnapshot(for: element.uuid, in: currentAnimationName.currentValue, at: currentFrame.currentValue)

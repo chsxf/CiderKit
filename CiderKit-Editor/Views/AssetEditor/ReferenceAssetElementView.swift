@@ -1,14 +1,14 @@
 import AppKit
 import CiderKit_Engine
 
-public class ReferenceAssetElementView : TransformAssetElementView {
-    
+public class ReferenceAssetElementView : BaseAssetElementView<ReferenceAssetElement> {
+
     private let referenceField: NSTextField
     private let selectReferenceButton: NSButton
     private let removeReferenceButton: NSButton
     private let animationNameCombo: NSPopUpButton
     
-    required init(assetDescription: AssetDescription, element: TransformAssetElement) {
+    required init(assetDescription: AssetDescription, element: ReferenceAssetElement) {
         referenceField = NSTextField(string: "None")
         referenceField.isEditable = false
         referenceField.isBezeled = true
@@ -42,18 +42,18 @@ public class ReferenceAssetElementView : TransformAssetElementView {
     }
     
     override func updateForCurrentElement(snapshot: AssetElementAnimationSnapshot? = nil) {
-        guard let referenceElement = element as? ReferenceAssetElement, let assetDescription, let animationControlDelegate else {
+        guard let element, let assetDescription, let animationControlDelegate else {
             super.updateForCurrentElement(snapshot: nil)
             return
         }
         
-        let animationSnapshot = snapshot ?? assetDescription.getAnimationSnapshot(for: referenceElement.uuid, in: animationControlDelegate.currentAnimationName, at: animationControlDelegate.currentAnimationFrame)
+        let animationSnapshot = snapshot ?? assetDescription.getAnimationSnapshot(for: element.uuid, in: animationControlDelegate.currentAnimationName, at: animationControlDelegate.currentAnimationFrame)
         super.updateForCurrentElement(snapshot: animationSnapshot)
         
-        if !referenceElement.isRoot {
+        if !element.isRoot {
             animationNameCombo.removeAllItems()
 
-            if let assetLocator = referenceElement.assetLocator {
+            if let assetLocator = element.assetLocator {
                 referenceField.stringValue = assetLocator.humanReadableDescription
                 removeReferenceButton.isEnabled = true;
                 
@@ -62,7 +62,7 @@ public class ReferenceAssetElementView : TransformAssetElementView {
                     
                     animationNameCombo.addItems(withTitles: sortedAnimationNames)
                     if animationNameCombo.numberOfItems > 0 {
-                        if let referencedAnimationName = referenceElement.animationName {
+                        if let referencedAnimationName = element.animationName {
                             animationNameCombo.selectItem(withTitle: referencedAnimationName)
                         }
                         animationNameCombo.isEnabled = true
@@ -105,11 +105,11 @@ public class ReferenceAssetElementView : TransformAssetElementView {
                     return
                 }
                 
-                if let elementViewDelegate = self.elementViewDelegate, let referenceElement = self.element as? ReferenceAssetElement {
+                if let element, let elementViewDelegate = self.elementViewDelegate {
                     self.referenceField.stringValue = locator.humanReadableDescription
                     self.removeReferenceButton.isEnabled = true
-                    referenceElement.assetLocator = locator
-                    elementViewDelegate.update(element: referenceElement)
+                    element.assetLocator = locator
+                    elementViewDelegate.update(element: element)
                 }
             }
         }
@@ -117,24 +117,23 @@ public class ReferenceAssetElementView : TransformAssetElementView {
     
     @objc
     private func removeAsset() {
-        if let elementViewDelegate, let referenceElement = element as? ReferenceAssetElement {
+        if let element, let elementViewDelegate {
             referenceField.stringValue = "None"
             removeReferenceButton.isEnabled = false
             
-            referenceElement.assetLocator = nil
-            referenceElement.animationName = nil
-            elementViewDelegate.update(element: referenceElement)
+            element.assetLocator = nil
+            element.animationName = nil
+            elementViewDelegate.update(element: element)
         }
     }
     
     @objc
     private func animationNameChanged(_ sender: NSPopUpButton) {
         guard
-            let referenceElement = element as? ReferenceAssetElement,
+            let element,
             let selectedAnimationName = sender.titleOfSelectedItem
         else { return }
-        
-        referenceElement.animationName = selectedAnimationName
+        element.animationName = selectedAnimationName
         updateElement()
     }
     
