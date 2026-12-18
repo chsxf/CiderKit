@@ -1,5 +1,5 @@
-@globalActor
-public actor AppCore: GlobalActor {
+@MainActor
+public final class AppCore {
 
     public static let shared = AppCore()
 

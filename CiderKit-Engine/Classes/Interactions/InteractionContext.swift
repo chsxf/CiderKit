@@ -1,5 +1,6 @@
+@MainActor
 open class InteractionContext {
-    
+
     public required init() { }
     
     open var canMoveToPreviousContext: Bool { false }
