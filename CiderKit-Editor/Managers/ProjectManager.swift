@@ -47,6 +47,7 @@ class ProjectManager: ObservableObject {
         
         let project = try Project.open(at: url)
 
+        try AssetDatabases.initAssetDatabases(project: project)
         try Atlases.preload(atlases: project.settings.preloadedAtlases, relativeURL: project.atlasesDirectoryURL, texturesRelativeURL: project.texturesDirectoryURL)
         try MaterialRegistry.preload(materialDatabases: project.settings.preloadedMaterialDatabases, relativeURL: project.materialDatabasesDirectoryURL)
 

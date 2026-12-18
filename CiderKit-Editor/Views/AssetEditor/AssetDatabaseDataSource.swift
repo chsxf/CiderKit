@@ -7,7 +7,7 @@ class AssetDatabaseDataSource: NSObject, NSComboBoxDataSource {
     
     override init() {
         databaseIds = []
-        for entry in Project.current!.assetDatabases {
+        for entry in AssetDatabases.assetDatabases {
             if entry.key != AssetDatabase.defaultDatabaseId {
                 databaseIds.append(entry.value.id)
             }
