@@ -1,8 +1,7 @@
-import Combine
 import SpriteKit
 
-public class AssetDescription: Identifiable, Codable, ObservableObject {
-    
+public struct AssetDescription: Sendable, Identifiable, Codable {
+
     enum CodingKeys: String, CodingKey {
         case uuid
         case name
@@ -13,11 +12,11 @@ public class AssetDescription: Identifiable, Codable, ObservableObject {
         case footprint
     }
     
-    public var id: String { uuid.description }
-    
+    public var id: UUID { uuid }
+
     public var databaseKey: String = ""
     public private(set) var uuid: UUID
-    @Published public var name: String
+    public var name: String
     
     public var rootElement: TransformAssetElement
 
@@ -63,7 +62,7 @@ public class AssetDescription: Identifiable, Codable, ObservableObject {
         }
     }
 
-    public required init(from decoder: Decoder) throws {
+    public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         
         uuid = try container.decode(UUID.self, forKey: .uuid)

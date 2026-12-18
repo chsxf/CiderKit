@@ -39,7 +39,7 @@ public final class AssetDatabases {
                         continue
                     }
 
-                    let assetDatabase: AssetDatabase = try Functions.load(url)
+                    var assetDatabase: AssetDatabase = try Functions.load(url)
                     assetDatabase.sourceURL = url
                     if assetDatabases[assetDatabase.id] != nil {
                         throw AssetDatabaseErrors.assetDatabaseAlreadyDefined

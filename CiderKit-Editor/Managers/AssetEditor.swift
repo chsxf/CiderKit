@@ -69,9 +69,9 @@ final class AssetEditor {
                         return
                     }
                     
-                    let database = AssetDatabase(id: id)
+                    var database = AssetDatabase(id: id)
                     database.isDefault = true
-                    
+
                     try EditorFunctions.save(database, to: targetURL, prettyPrint: true)
                     AssetDatabases.assetDatabases[id] = database
                     AssetDatabases.assetDatabases[AssetDatabase.defaultDatabaseId] = database
