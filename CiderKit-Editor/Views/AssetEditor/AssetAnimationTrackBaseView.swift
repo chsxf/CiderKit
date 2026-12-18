@@ -5,7 +5,7 @@ class AssetAnimationTrackBaseView: NSView {
     
     weak var tableView: NSTableView? = nil
     let row: Int
-    let assetDescription: AssetDescription
+    var assetDescription: AssetDescription
     let trackIdentifier: AssetAnimationTrackIdentifier
     
     private(set) var wasSelected: Bool = false

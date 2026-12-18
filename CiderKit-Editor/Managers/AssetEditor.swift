@@ -15,7 +15,7 @@ final class AssetEditor {
             return
         }
         
-        if project.assetDatabases.isEmpty {
+        if AssetDatabases.assetDatabases.isEmpty {
             do {
                 try FileManager.default.createDirectory(at: project.assetsDatabasesDirectoryURL, withIntermediateDirectories: true)
             }
@@ -69,12 +69,12 @@ final class AssetEditor {
                         return
                     }
                     
-                    let database = AssetDatabase(id: id)
+                    var database = AssetDatabase(id: id)
                     database.isDefault = true
-                    
+
                     try EditorFunctions.save(database, to: targetURL, prettyPrint: true)
-                    project.assetDatabases[id] = database
-                    project.assetDatabases[AssetDatabase.defaultDatabaseId] = database
+                    AssetDatabases.assetDatabases[id] = database
+                    AssetDatabases.assetDatabases[AssetDatabase.defaultDatabaseId] = database
                 }
                 catch {
                     let failedCreationAlert = NSAlert()

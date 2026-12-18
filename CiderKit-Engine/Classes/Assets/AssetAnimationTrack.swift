@@ -6,8 +6,8 @@ public enum AssetAnimationTrackError: Error {
     case duplicateKeyFrame
 }
 
-public final class AssetAnimationTrack: Codable {
-    
+public struct AssetAnimationTrack: Sendable, Codable {
+
     enum CodingKeys: String, CodingKey {
         case type
         case keys
@@ -34,7 +34,7 @@ public final class AssetAnimationTrack: Codable {
         keys = []
     }
     
-    public required init(from decoder: Decoder) throws {
+    public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         
         type = AssetAnimationTrackTypeRegistry.get(registered: try container.decode(String.self, forKey: .type))!
@@ -99,11 +99,11 @@ public final class AssetAnimationTrack: Codable {
         keys.last(where: { $0.frame < frame })
     }
     
-    public func removeKey(at frame: UInt) {
+    public mutating func removeKey(at frame: UInt) {
         keys.removeAll { $0.frame == frame }
     }
     
-    public func setValue(_ value: Any, at frame: UInt) throws {
+    public mutating func setValue(_ value: Any, at frame: UInt) throws {
         switch value {
         case let b as Bool:
             try setBool(b, at: frame)
@@ -120,54 +120,73 @@ public final class AssetAnimationTrack: Codable {
         }
     }
     
-    public func setBool(_ value: Bool, at frame: UInt) throws {
+    public mutating func setBool(_ value: Bool, at frame: UInt) throws {
         if let key = getKey(at: frame) {
-            key.set(boolValue: value)
+            try replace(key: key.mutated(withBoolValue: value))
         }
         else {
             let newKey = AssetAnimationKey(frame: frame, boolValue: value)
-            try addKey(newKey)
+            try add(key: newKey)
         }
     }
     
-    public func setFloat(_ value: Float, at frame: UInt) throws {
+    public mutating func setFloat(_ value: Float, at frame: UInt) throws {
         if let key = getKey(at: frame) {
-            key.set(floatValue: value)
+            try replace(key: key.mutated(withFloatValue: value))
         }
         else {
             let newKey = AssetAnimationKey(frame: frame, floatValue: value)
-            try addKey(newKey)
+            try add(key: newKey)
         }
     }
     
-    public func setColor(_ color: CGColor, at frame: UInt) throws {
+    public mutating func setColor(_ color: CGColor, at frame: UInt) throws {
         if let key = getKey(at: frame) {
-            key.set(colorValue: color)
+            try replace(key: key.mutated(withColorValue: color))
         }
         else {
             let newKey = AssetAnimationKey(frame: frame, colorValue: color)
-            try addKey(newKey)
+            try add(key: newKey)
         }
     }
     
-    public func setString(_ value: String, at frame: UInt) throws {
+    public mutating func setString(_ value: String, at frame: UInt) throws {
         if let key = getKey(at: frame) {
-            key.set(stringValue: value)
+            try replace(key: key.mutated(withStringValue: value))
         }
         else {
             let newKey = AssetAnimationKey(frame: frame, stringValue: value)
-            try addKey(newKey)
+            try add(key: newKey)
         }
     }
     
-    private func addKey(_ key: AssetAnimationKey) throws {
-        if let _ = getKey(at: key.frame) {
+    private mutating func add(key: AssetAnimationKey) throws {
+        guard !hasKey(at: key.frame) else {
             throw AssetAnimationTrackError.duplicateKeyFrame
         }
-        
-        keys.append(key)
-        keys.sort { key1, key2 in
-            key1.frame < key2.frame
+
+        if let index = keys.firstIndex(where: { $0.frame > key.frame }) {
+            keys.insert(key, at: index)
+        }
+        else {
+            keys.append(key)
+        }
+    }
+
+    private mutating func replace(key: AssetAnimationKey) throws {
+        guard let index = keys.firstIndex(where: { $0.frame == key.frame }) else {
+            throw AssetAnimationTrackError.invalidFrame
+        }
+
+        keys[index] = key
+    }
+
+    public mutating func addOrReplace(key: AssetAnimationKey) throws {
+        if hasKey(at: key.frame) {
+            try replace(key: key)
+        }
+        else {
+            try add(key: key)
         }
     }
 

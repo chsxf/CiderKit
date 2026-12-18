@@ -10,10 +10,10 @@ class AssetEditorView: NSView, NSComboBoxDelegate {
     private let comboboxDataSource: NSComboBoxDataSource
     private var databaseView: AssetDatabaseView!
     
-    private var selectedDatabase: AssetDatabase { Project.current!.assetDatabase(forId: selectedDatabaseId)! }
-    
+    private var selectedDatabase: AssetDatabase { AssetDatabases.assetDatabase(forId: selectedDatabaseId)! }
+
     override init(frame: NSRect) {
-        let defaultDB = Project.current!.defaultAssetDatabase!
+        let defaultDB = AssetDatabases.defaultAssetDatabase!
         selectedDatabaseId = defaultDB.id
         
         comboboxDataSource = AssetDatabaseDataSource()
@@ -79,7 +79,7 @@ class AssetEditorView: NSView, NSComboBoxDelegate {
     }
     
     fileprivate func saveDatabases() -> Bool {
-        let databases = Project.current!.assetDatabases.values
+        let databases = AssetDatabases.assetDatabases.values
         var currentIndex = databases.startIndex
         while currentIndex != databases.endIndex {
             let database = databases[currentIndex]

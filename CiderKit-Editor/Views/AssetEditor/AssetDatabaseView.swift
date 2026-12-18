@@ -104,7 +104,8 @@ class AssetDatabaseView: NSStackView, NSCollectionViewDelegate, NSCollectionView
         while name == nil
                 
         database.assets.append(AssetDescription(name: name!, databaseKey: Self.selectedDatabaseKey))
-                
+        AssetDatabases.assetDatabases[database.id] = database
+
         let indexPathSet: Set = [IndexPath(item: newIndex, section: 0)]
         assetCollection.insertItems(at: indexPathSet)
         assetCollection.selectItems(at: indexPathSet, scrollPosition: .nearestHorizontalEdge)
@@ -131,7 +132,7 @@ class AssetDatabaseView: NSStackView, NSCollectionViewDelegate, NSCollectionView
             }
             while name == nil
 
-            let clonedAsset = AssetDescription(other: selectedAsset)
+            var clonedAsset = selectedAsset
             clonedAsset.name = name!
             database.assets.append(clonedAsset)
 
@@ -148,6 +149,7 @@ class AssetDatabaseView: NSStackView, NSCollectionViewDelegate, NSCollectionView
         assetCollection.deselectItems(at: selectedItems)
         let indexPath = selectedItems.first!
         database.assets.remove(at: indexPath.item)
+        AssetDatabases.assetDatabases[database.id] = database
         assetCollection.deleteItems(at: [indexPath])
         if assetCollection.numberOfItems(inSection: 0) > 0 {
             assetCollection.selectItems(at: [IndexPath(item: 0, section: 0)], scrollPosition: .centeredVertically)
@@ -165,8 +167,9 @@ class AssetDatabaseView: NSStackView, NSCollectionViewDelegate, NSCollectionView
     
     func descriptionView(_ view: AssetDescriptionView, nameChanged newName: String) {
         if let selectedItem = assetCollection.selectionIndexPaths.first {
-            let asset = database.assets[selectedItem.item]
+            var asset = database.assets[selectedItem.item]
             asset.name = newName
+            database.assets[selectedItem.item] = asset
             assetCollection.reloadItems(at: [selectedItem])
             assetCollection.selectItems(at: [selectedItem], scrollPosition: .centeredVertically)
         }

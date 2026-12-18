@@ -221,31 +221,52 @@ class AssetAnimationDopeSheetCellView: AssetAnimationTrackBaseView {
     
     @objc
     private func addKey() {
-        let currentFrame = animationControlDelegate!.currentAnimationFrame
-        let element = assetDescription.getElement(uuid: trackIdentifier.elementUUID)
-        
-        if let value = animationTrack.getValue(at: currentFrame, for: element) {
-            try! animationTrack.setValue(value, at: currentFrame)
+        guard
+            let animationControlDelegate,
+            let currentAnimationName = animationControlDelegate.currentAnimationName,
+            var animation = assetDescription.animations[currentAnimationName],
+            let element = assetDescription.getElement(uuid: trackIdentifier.elementUUID)
+        else {
+            return
+        }
+
+        let currentFrame = animationControlDelegate.currentAnimationFrame
+        var track = animationTrack
+        if let value = track.getValue(at: currentFrame, for: element) {
+            try! track.setValue(value, at: currentFrame)
+            animation.animationTracks[trackIdentifier] = track
+            assetDescription.animations[currentAnimationName] = animation
+            AssetDatabases.addOrReplace(asset: assetDescription)
             setNeedsDisplay(visibleRect)
         }
     }
     
     @objc
     private func removeKey() {
-        guard let animationControlDelegate else { return }
-        
+        guard
+            let animationControlDelegate,
+            let currentAnimationName = animationControlDelegate.currentAnimationName,
+            let element = assetDescription.getElement(uuid: trackIdentifier.elementUUID)
+        else { return }
+
         let currentFrame = animationControlDelegate.currentAnimationFrame
-        animationTrack.removeKey(at: currentFrame)
+        assetDescription.removeKey(at: currentFrame, trackType: trackIdentifier.trackType, for: element.uuid, in: currentAnimationName)
+        AssetDatabases.addOrReplace(asset: assetDescription)
         setNeedsDisplay(visibleRect)
     }
     
     @objc
     private func toggleMaintainsValue() {
-        guard let animationControlDelegate else { return }
-        
-        let currentFrame = animationControlDelegate.currentAnimationFrame
-        if let key = animationTrack.getKey(at: currentFrame) {
-            key.maintainValue = !key.maintainValue
+        guard
+            let animationControlDelegate,
+            let currentAnimationName = animationControlDelegate.currentAnimationName,
+            let element = assetDescription.getElement(uuid: trackIdentifier.elementUUID)
+        else { return }
+
+        if var key = animationTrack.getKey(at: animationControlDelegate.currentAnimationFrame) {
+            key = key.mutated(withMaintainValue: !key.maintainValue)
+            assetDescription.set(animationKey: key, trackType: trackIdentifier.trackType, for: element.uuid, in: currentAnimationName)
+            AssetDatabases.addOrReplace(asset: assetDescription)
         }
     }
     
@@ -253,12 +274,15 @@ class AssetAnimationDopeSheetCellView: AssetAnimationTrackBaseView {
     private func setTimingInterpolation(_ sender: NSMenuItem) {
         guard
             let animationControlDelegate,
-            let timingMode = sender.representedObject as? Easing
+            let currentAnimationName = animationControlDelegate.currentAnimationName,
+            let timingMode = sender.representedObject as? Easing,
+            let element = assetDescription.getElement(uuid: trackIdentifier.elementUUID)
         else { return }
         
-        let currentFrame = animationControlDelegate.currentAnimationFrame
-        if let key = animationTrack.getKey(at: currentFrame) {
-            key.timingInterpolation = timingMode
+        if var key = animationTrack.getKey(at: animationControlDelegate.currentAnimationFrame) {
+            key = key.mutated(withTimingInterpolation: timingMode)
+            assetDescription.set(animationKey: key, trackType: trackIdentifier.trackType, for: element.uuid, in: currentAnimationName)
+            AssetDatabases.addOrReplace(asset: assetDescription)
         }
     }
 }

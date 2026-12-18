@@ -13,7 +13,7 @@ public struct AssetLocator : Codable, CustomStringConvertible, Equatable, Hashab
     }
     
     public var assetDescription: AssetDescription? {
-        guard let database = Project.current?.assetDatabase(forId: databaseKey) else {
+        guard let database = AssetDatabases.assetDatabase(forId: databaseKey) else {
             return nil
         }
         return database[assetUUID]

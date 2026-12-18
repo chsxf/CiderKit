@@ -11,7 +11,7 @@ class AssetSelectorView: ItemSelectorView<AssetLocator, AssetDatabase> {
     
     override class func generateOrderedGroupKeys() -> [String] {
         var keys = [String]()
-        for entry in Project.current!.assetDatabases {
+        for entry in AssetDatabases.assetDatabases {
             if entry.key != AssetDatabase.defaultDatabaseId {
                 keys.append(entry.key)
             }
@@ -20,7 +20,7 @@ class AssetSelectorView: ItemSelectorView<AssetLocator, AssetDatabase> {
     }
     
     override class func getGroup(with key: String) -> AssetDatabase? {
-        Project.current?.assetDatabase(forId: key)
+        AssetDatabases.assetDatabase(forId: key)
     }
     
     override class func itemLabel(in group: AssetDatabase, with key: String) -> String? {

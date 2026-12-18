@@ -3,7 +3,7 @@ import CiderKit_Engine
 
 public class BaseAssetElementView<T: AssetElement>: NSStackView, NSTextFieldDelegate, FloatFieldDelegate, IntFieldDelegate, AssetElementView {
 
-    weak var assetDescription: AssetDescription? = nil
+    var assetDescription: AssetDescription? = nil
 
     var element: T?
 
@@ -127,8 +127,9 @@ public class BaseAssetElementView<T: AssetElement>: NSStackView, NSTextFieldDele
     private func visibleCheckboxClicked() {
         if var element, let elementViewDelegate {
             let visible = visibleCheckbox.state == .on
-            if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .visibility, for: element.uuid) {
-                key.set(boolValue: visible)
+            if var key = elementViewDelegate.getCurrentAnimationKey(trackType: .visibility, for: element.uuid) {
+                key = key.mutated(withBoolValue: visible)
+                elementViewDelegate.set(currentAnimationKey: key, trackType: .visibility, for: element.uuid)
             }
             else {
                 element.visible = visible
@@ -186,27 +187,31 @@ public class BaseAssetElementView<T: AssetElement>: NSStackView, NSTextFieldDele
 
         switch field {
         case assetXPositionField:
-            if let assetDescription {
+            if var assetDescription {
                 assetDescription.rootElement.worldOffset.x = assetXPositionField.value
+                AssetDatabases.addOrReplace(asset: assetDescription)
                 elementViewDelegate.update(element: assetDescription.rootElement)
             }
 
         case assetYPositionField:
-            if let assetDescription {
+            if var assetDescription {
                 assetDescription.rootElement.worldOffset.y = assetYPositionField.value
+                AssetDatabases.addOrReplace(asset: assetDescription)
                 elementViewDelegate.update(element: assetDescription.rootElement)
             }
 
         case assetZPositionField:
-            if let assetDescription {
+            if var assetDescription {
                 assetDescription.rootElement.worldOffset.z = assetZPositionField.value
+                AssetDatabases.addOrReplace(asset: assetDescription)
                 elementViewDelegate.update(element: assetDescription.rootElement)
             }
 
         case xWorldOffsetField:
             if var element {
-                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .xWorldOffset, for: element.uuid) {
-                    key.set(floatValue: xWorldOffsetField.value)
+                if var key = elementViewDelegate.getCurrentAnimationKey(trackType: .xWorldOffset, for: element.uuid) {
+                    key = key.mutated(withFloatValue: xWorldOffsetField.value)
+                    elementViewDelegate.set(currentAnimationKey: key, trackType: .xWorldOffset, for: element.uuid)
                 }
                 else {
                     element.worldOffset.x = xWorldOffsetField.value
@@ -218,8 +223,9 @@ public class BaseAssetElementView<T: AssetElement>: NSStackView, NSTextFieldDele
 
         case yWorldOffsetField:
             if var element {
-                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .yWorldOffset, for: element.uuid) {
-                    key.set(floatValue: yWorldOffsetField.value)
+                if var key = elementViewDelegate.getCurrentAnimationKey(trackType: .yWorldOffset, for: element.uuid) {
+                    key = key.mutated(withFloatValue: yWorldOffsetField.value)
+                    elementViewDelegate.set(currentAnimationKey: key, trackType: .yWorldOffset, for: element.uuid)
                 }
                 else {
                     element.worldOffset.y = yWorldOffsetField.value
@@ -231,8 +237,9 @@ public class BaseAssetElementView<T: AssetElement>: NSStackView, NSTextFieldDele
 
         case zWorldOffsetField:
             if var element {
-                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .zWorldOffset, for: element.uuid) {
-                    key.set(floatValue: zWorldOffsetField.value)
+                if var key = elementViewDelegate.getCurrentAnimationKey(trackType: .zWorldOffset, for: element.uuid) {
+                    key = key.mutated(withFloatValue: zWorldOffsetField.value)
+                    elementViewDelegate.set(currentAnimationKey: key, trackType: .zWorldOffset, for: element.uuid)
                 }
                 else {
                     element.worldOffset.z = zWorldOffsetField.value

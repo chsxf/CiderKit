@@ -41,7 +41,7 @@ public final class ReferenceAssetElementInstance: BaseAssetElementInstance<Refer
         super.update(animationSnapshot: animationSnapshot)
         
         let assetDescription = referenceElement.assetLocator?.assetDescription
-        if referencedAssetInstance?.assetDescription !== assetDescription {
+        if referencedAssetInstance?.assetDescription.uuid != assetDescription?.uuid {
             referencedAssetInstance?.removeFromParent()
             if assetDescription != nil {
                 instantiateReferencedAsset(in: node, from: assetDescription!)

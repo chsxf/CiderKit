@@ -139,8 +139,9 @@ public class SpriteAssetElementView : BaseAssetElementView<SpriteAssetElement>, 
                     self.spriteField.stringValue = locator.description
                     self.removeSpriteButton.isEnabled = true
                     
-                    if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .sprite, for: element.uuid) {
-                        key.set(stringValue: locator.description)
+                    if var key = elementViewDelegate.getCurrentAnimationKey(trackType: .sprite, for: element.uuid) {
+                        key = key.mutated(withStringValue: locator.description)
+                        elementViewDelegate.set(currentAnimationKey: key, trackType: .sprite, for: element.uuid)
                     }
                     else {
                         element.spriteLocator = locator
@@ -159,8 +160,9 @@ public class SpriteAssetElementView : BaseAssetElementView<SpriteAssetElement>, 
             spriteField.stringValue = "None"
             removeSpriteButton.isEnabled = false
             
-            if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .sprite, for: element.uuid) {
-                key.set(stringValue: "")
+            if var key = elementViewDelegate.getCurrentAnimationKey(trackType: .sprite, for: element.uuid) {
+                key = key.mutated(withStringValue: "")
+                elementViewDelegate.set(currentAnimationKey: key, trackType: .sprite, for: element.uuid)
             }
             else {
                 element.spriteLocator = nil
@@ -173,8 +175,9 @@ public class SpriteAssetElementView : BaseAssetElementView<SpriteAssetElement>, 
     
     func labelledColorWell(_ colorWell: LabelledColorWell, colorChanged color: CGColor) {
         if var element, let elementViewDelegate {
-            if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .color, for: element.uuid) {
-                key.set(colorValue: color)
+            if var key = elementViewDelegate.getCurrentAnimationKey(trackType: .color, for: element.uuid) {
+                key = key.mutated(withColorValue: color)
+                elementViewDelegate.set(currentAnimationKey: key, trackType: .color, for: element.uuid)
             }
             else {
                 element.color = color
@@ -187,8 +190,9 @@ public class SpriteAssetElementView : BaseAssetElementView<SpriteAssetElement>, 
     
     func floatSlider(_ slider: FloatSlider, valueChanged newValue: Float) {
         if var element, let elementViewDelegate {
-            if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .colorBlendFactor, for: element.uuid) {
-                key.set(floatValue: newValue)
+            if var key = elementViewDelegate.getCurrentAnimationKey(trackType: .colorBlendFactor, for: element.uuid) {
+                key = key.mutated(withFloatValue: newValue)
+                elementViewDelegate.set(currentAnimationKey: key, trackType: .colorBlendFactor, for: element.uuid)
             }
             else {
                 element.colorBlend = newValue
@@ -203,8 +207,9 @@ public class SpriteAssetElementView : BaseAssetElementView<SpriteAssetElement>, 
         switch field {
         case xWorldOffsetField:
             if var element, let elementViewDelegate {
-                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .xVolumeWorldOffset, for: element.uuid) {
-                    key.set(floatValue: xWorldOffsetField.value)
+                if var key = elementViewDelegate.getCurrentAnimationKey(trackType: .xVolumeWorldOffset, for: element.uuid) {
+                    key = key.mutated(withFloatValue: xWorldOffsetField.value)
+                    elementViewDelegate.set(currentAnimationKey: key, trackType: .xVolumeWorldOffset, for: element.uuid)
                 }
                 else {
                     element.volumeWorldOffset.x = xWorldOffsetField.value
@@ -216,8 +221,9 @@ public class SpriteAssetElementView : BaseAssetElementView<SpriteAssetElement>, 
             
         case yWorldOffsetField:
             if var element, let elementViewDelegate {
-                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .yVolumeWorldOffset, for: element.uuid) {
-                    key.set(floatValue: yWorldOffsetField.value)
+                if var key = elementViewDelegate.getCurrentAnimationKey(trackType: .yVolumeWorldOffset, for: element.uuid) {
+                    key = key.mutated(withFloatValue: yWorldOffsetField.value)
+                    elementViewDelegate.set(currentAnimationKey: key, trackType: .yVolumeWorldOffset, for: element.uuid)
                 }
                 else {
                     element.volumeWorldOffset.y = yWorldOffsetField.value
@@ -229,8 +235,9 @@ public class SpriteAssetElementView : BaseAssetElementView<SpriteAssetElement>, 
             
         case zWorldOffsetField:
             if var element, let elementViewDelegate {
-                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .zVolumeWorldOffset, for: element.uuid) {
-                    key.set(floatValue: zWorldOffsetField.value)
+                if var key = elementViewDelegate.getCurrentAnimationKey(trackType: .zVolumeWorldOffset, for: element.uuid) {
+                    key = key.mutated(withFloatValue: zWorldOffsetField.value)
+                    elementViewDelegate.set(currentAnimationKey: key, trackType: .zVolumeWorldOffset, for: element.uuid)
                 }
                 else {
                     element.volumeWorldOffset.z = zWorldOffsetField.value
@@ -242,8 +249,9 @@ public class SpriteAssetElementView : BaseAssetElementView<SpriteAssetElement>, 
             
         case xWorldSizeField:
             if var element, let elementViewDelegate {
-                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .xVolumeWorldSize, for: element.uuid) {
-                    key.set(floatValue: xWorldSizeField.value)
+                if var key = elementViewDelegate.getCurrentAnimationKey(trackType: .xVolumeWorldSize, for: element.uuid) {
+                    key = key.mutated(withFloatValue: xWorldSizeField.value)
+                    elementViewDelegate.set(currentAnimationKey: key, trackType: .xVolumeWorldSize, for: element.uuid)
                 }
                 else {
                     element.volumeWorldSize.x = xWorldSizeField.value
@@ -255,8 +263,9 @@ public class SpriteAssetElementView : BaseAssetElementView<SpriteAssetElement>, 
             
         case yWorldSizeField:
             if var element, let elementViewDelegate {
-                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .yVolumeWorldSize, for: element.uuid) {
-                    key.set(floatValue: yWorldSizeField.value)
+                if var key = elementViewDelegate.getCurrentAnimationKey(trackType: .yVolumeWorldSize, for: element.uuid) {
+                    key = key.mutated(withFloatValue: yWorldSizeField.value)
+                    elementViewDelegate.set(currentAnimationKey: key, trackType: .yVolumeWorldSize, for: element.uuid)
                 }
                 else {
                     element.volumeWorldSize.y = yWorldSizeField.value
@@ -268,8 +277,9 @@ public class SpriteAssetElementView : BaseAssetElementView<SpriteAssetElement>, 
             
         case zWorldSizeField:
             if var element, let elementViewDelegate {
-                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .zVolumeWorldSize, for: element.uuid) {
-                    key.set(floatValue: zWorldSizeField.value)
+                if var key = elementViewDelegate.getCurrentAnimationKey(trackType: .zVolumeWorldSize, for: element.uuid) {
+                    key = key.mutated(withFloatValue: zWorldSizeField.value)
+                    elementViewDelegate.set(currentAnimationKey: key, trackType: .zVolumeWorldSize, for: element.uuid)
                 }
                 else {
                     element.volumeWorldSize.z = zWorldSizeField.value
@@ -281,8 +291,9 @@ public class SpriteAssetElementView : BaseAssetElementView<SpriteAssetElement>, 
             
         case xAnchorField:
             if var element, let elementViewDelegate {
-                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .xAnchorPoint, for: element.uuid) {
-                    key.set(floatValue: xAnchorField.value)
+                if var key = elementViewDelegate.getCurrentAnimationKey(trackType: .xAnchorPoint, for: element.uuid) {
+                    key = key.mutated(withFloatValue: xAnchorField.value)
+                    elementViewDelegate.set(currentAnimationKey: key, trackType: .xAnchorPoint, for: element.uuid)
                 }
                 else {
                     element.anchorPoint.x = CGFloat(xAnchorField.value)
@@ -294,8 +305,9 @@ public class SpriteAssetElementView : BaseAssetElementView<SpriteAssetElement>, 
             
         case yAnchorField:
             if var element, let elementViewDelegate {
-                if let key = elementViewDelegate.getCurrentAnimationKey(trackType: .yAnchorPoint, for: element.uuid) {
-                    key.set(floatValue: yAnchorField.value)
+                if var key = elementViewDelegate.getCurrentAnimationKey(trackType: .yAnchorPoint, for: element.uuid) {
+                    key = key.mutated(withFloatValue: yAnchorField.value)
+                    elementViewDelegate.set(currentAnimationKey: key, trackType: .yAnchorPoint, for: element.uuid)
                 }
                 else {
                     element.anchorPoint.y = CGFloat(yAnchorField.value)

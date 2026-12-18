@@ -60,7 +60,7 @@ final class AssetAnimationView: NSView, NSSplitViewDelegate, NSTableViewDelegate
     
     var assetDescription: AssetDescription {
         didSet {
-            if assetDescription !== oldValue {
+            if assetDescription.uuid != oldValue.uuid {
                 currentAnimationName = assetDescription.animations.keys.sorted().first
                 tracksDataSource = AssetAnimationTracksDataSource(assetDescription: assetDescription, animationName: currentAnimationName)
                 headerView.assetDescription = assetDescription

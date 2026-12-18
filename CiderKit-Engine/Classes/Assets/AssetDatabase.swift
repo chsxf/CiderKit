@@ -1,5 +1,5 @@
-public final class AssetDatabase: Identifiable, Codable, CustomStringConvertible, StringKeysProvider {
-    
+public struct AssetDatabase: Sendable, Identifiable, Codable, CustomStringConvertible, StringKeysProvider {
+
     enum CodingKeys: String, CodingKey {
         case id = "id"
         case isDefault = "isDefault"
@@ -11,8 +11,8 @@ public final class AssetDatabase: Identifiable, Codable, CustomStringConvertible
     
     public let id: String
     public var isDefault: Bool = false
-    public var version: String = "0.1"
-    
+    public private(set) var version: String = "0.1"
+
     public var description: String { id }
     
     public var assets: [AssetDescription] = []
@@ -25,7 +25,7 @@ public final class AssetDatabase: Identifiable, Codable, CustomStringConvertible
         self.id = id
     }
     
-    public required init(from decoder: Decoder) throws {
+    public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         
         id = try container.decode(String.self, forKey: .id)
@@ -35,8 +35,8 @@ public final class AssetDatabase: Identifiable, Codable, CustomStringConvertible
         assets = []
         var assetsContainer = try container.nestedUnkeyedContainer(forKey: .assets)
         while !assetsContainer.isAtEnd {
-            let assetDescription = try assetsContainer.decode(AssetDescription.self)
-            assetDescription.databaseKey = id
+            let subContainer = try assetsContainer.nestedContainer(keyedBy: AssetDescription.CodingKeys.self)
+            let assetDescription = try AssetDescription(from: subContainer, within: id)
             assets.append(assetDescription)
         }
     }
@@ -74,7 +74,7 @@ public final class AssetDatabase: Identifiable, Codable, CustomStringConvertible
         assets.first { $0.name == name }
     }
 
-    public class func sanitizeId(_ prospectiveId: String) -> String {
+    public static func sanitizeId(_ prospectiveId: String) -> String {
         let lowerCaseTrimmed = prospectiveId.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
         
         let invalidCharactersRE = try! NSRegularExpression(pattern: "[^a-z0-9-]")

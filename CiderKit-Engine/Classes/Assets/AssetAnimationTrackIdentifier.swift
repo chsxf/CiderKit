@@ -1,4 +1,4 @@
-public struct AssetAnimationTrackIdentifier: Hashable, CustomStringConvertible, CodingKey {
+public struct AssetAnimationTrackIdentifier: Hashable, CustomStringConvertible, CodingKey, Sendable {
     
     public var intValue: Int? = nil
     public var stringValue: String { description }

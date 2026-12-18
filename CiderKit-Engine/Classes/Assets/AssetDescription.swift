@@ -1,8 +1,7 @@
-import Combine
 import SpriteKit
 
-public class AssetDescription: Identifiable, Codable, ObservableObject {
-    
+public struct AssetDescription: Identifiable, Encodable, Sendable {
+
     enum CodingKeys: String, CodingKey {
         case uuid
         case name
@@ -13,11 +12,11 @@ public class AssetDescription: Identifiable, Codable, ObservableObject {
         case footprint
     }
     
-    public var id: String { uuid.description }
-    
-    public var databaseKey: String = ""
+    public var id: UUID { uuid }
+
+    public let databaseKey: String
     public private(set) var uuid: UUID
-    @Published public var name: String
+    public var name: String
     
     public var rootElement: TransformAssetElement
 
@@ -39,33 +38,9 @@ public class AssetDescription: Identifiable, Codable, ObservableObject {
         rootElement = TransformAssetElement(name: "root")
     }
 
-    public init(other assetDescription: AssetDescription) {
-        uuid = UUID()
+    init(from container: KeyedDecodingContainer<CodingKeys>, within databaseKey: String) throws {
+        self.databaseKey = databaseKey
 
-        name = assetDescription.name
-        databaseKey = assetDescription.databaseKey
-
-        footprint = assetDescription.footprint
-
-        let encoder = JSONEncoder()
-        let encodedValue = try! encoder.encode(assetDescription)
-
-        let decoder = JSONDecoder()
-        let clonedAssetDescription = try! decoder.decode(AssetDescription.self, from: encodedValue)
-
-        animations = clonedAssetDescription.animations
-        rootElement = clonedAssetDescription.rootElement
-
-        var map = [UUID: UUID]()
-        rootElement.renewUUIDs(map: &map)
-        for (_, animation) in animations {
-            animation.remapElementUUIDs(map: map)
-        }
-    }
-
-    public required init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        
         uuid = try container.decode(UUID.self, forKey: .uuid)
         name = try container.decode(String.self, forKey: .name)
         footprint = (try container.decodeIfPresent(SIMD2<UInt32>.self, forKey: .footprint)) ?? SIMD2(1, 1)
@@ -117,7 +92,29 @@ public class AssetDescription: Identifiable, Codable, ObservableObject {
         let trackIdentifier = AssetAnimationTrackIdentifier(elementUUID: elementUUID, type: trackType)
         return animation.animationTracks[trackIdentifier]?.getKey(at: frame)
     }
-    
+
+    public mutating func set(animationKey: AssetAnimationKey, trackType: AssetAnimationTrackType, for elementUUID: UUID, in animationName: String) {
+        guard var animation = animations[animationName] else { return }
+
+        let trackIdentifier = AssetAnimationTrackIdentifier(elementUUID: elementUUID, type: trackType)
+        guard var animationTrack = animation.animationTracks[trackIdentifier] else { return }
+
+        try! animationTrack.addOrReplace(key: animationKey)
+        animation.animationTracks[trackIdentifier] = animationTrack
+        animations[animationName] = animation
+    }
+
+    public mutating func removeKey(at frame: UInt, trackType: AssetAnimationTrackType, for elementUUID: UUID, in animationName: String) {
+        guard var animation = animations[animationName] else { return }
+
+        let trackIdentifier = AssetAnimationTrackIdentifier(elementUUID: elementUUID, type: trackType)
+        guard var animationTrack = animation.animationTracks[trackIdentifier] else { return }
+
+        animationTrack.removeKey(at: frame)
+        animation.animationTracks[trackIdentifier] = animationTrack
+        animations[animationName] = animation
+    }
+
     public func isElementAnimated(_ elementUUID: UUID, in animationName: String? = nil) -> Bool {
         if let animationName, let animation = animations[animationName] {
             for (identifier, track) in animation.animationTracks {
@@ -148,10 +145,10 @@ public class AssetDescription: Identifiable, Codable, ObservableObject {
         return AssetElementAnimationSnapshot(frame: frame, element: element, animatedValues: animatedValues)
     }
     
-    public final func canAddAsset(_ locator: AssetLocator) -> Bool {
+    public func canAddAsset(_ locator: AssetLocator) -> Bool {
         guard let addedAssetDescription = locator.assetDescription else { return false }
         
-        if addedAssetDescription === self {
+        if addedAssetDescription.uuid == uuid {
             return false
         }
         
@@ -174,11 +171,11 @@ public class AssetDescription: Identifiable, Codable, ObservableObject {
         return references
     }
 
-    public func replace(element uuid: UUID, with newElement: any AssetElement) {
+    public mutating func replace(element uuid: UUID, with newElement: any AssetElement) {
         rootElement.replaceInChildren(elementUUID: uuid, newElement: newElement)
     }
 
-    public func remove(element uuid: UUID) {
+    public mutating func remove(element uuid: UUID) {
         rootElement.removeInChildren(elementUUID: uuid)
     }
 

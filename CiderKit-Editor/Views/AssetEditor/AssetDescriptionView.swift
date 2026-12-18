@@ -292,10 +292,14 @@ final class AssetDescriptionView: NSView, NSOutlineViewDelegate, NSTextFieldDele
         
         assetInstance!.remove(element: item)
         
-        if let assetDescription {
-            for (_, animation) in assetDescription.animations {
+        if var assetDescription {
+            let animationNames = assetDescription.animations.keys
+            for animationName in animationNames {
+                var animation = assetDescription.animations[animationName]!
                 animation.removeAnimationTracks(for: item.uuid)
+                assetDescription.animations[animationName] = animation
             }
+            AssetDatabases.addOrReplace(asset: assetDescription)
             animationView?.reloadCurrentAnimation()
         }
     }
@@ -310,7 +314,20 @@ final class AssetDescriptionView: NSView, NSOutlineViewDelegate, NSTextFieldDele
         }
         return assetDescription.getAnimationKey(trackType: trackType, for: elementUUID, in: animationName, at: animationView.currentAnimationFrame)
     }
-    
+
+    public func set(currentAnimationKey key: AssetAnimationKey, trackType: AssetAnimationTrackType, for elementUUID: UUID) {
+        guard
+            let animationView,
+            var assetDescription,
+            let animationName = animationView.currentAnimationName
+        else {
+            return
+        }
+
+        assetDescription.set(animationKey: key, trackType: trackType, for: elementUUID, in: animationName)
+        AssetDatabases.addOrReplace(asset: assetDescription)
+    }
+
     public func update(element: any AssetElement) {
         if let skView {
             skView.updateElement(element)
@@ -331,15 +348,17 @@ final class AssetDescriptionView: NSView, NSOutlineViewDelegate, NSTextFieldDele
     }
     
     func elementView(_ view: any AssetElementView, assetWFootprintChanged footprint: Int) {
-        if let assetDescription, let skView {
+        if var assetDescription, let skView {
             assetDescription.footprint.x = UInt32(footprint)
+            AssetDatabases.addOrReplace(asset: assetDescription)
             skView.setFootprintGrid(assetDescription.footprint)
         }
     }
     
     func elementView(_ view: any AssetElementView, assetHFootprintChanged footprint: Int) {
-        if let assetDescription, let skView {
+        if var assetDescription, let skView {
             assetDescription.footprint.y = UInt32(footprint)
+            AssetDatabases.addOrReplace(asset: assetDescription)
             skView.setFootprintGrid(assetDescription.footprint)
         }
     }

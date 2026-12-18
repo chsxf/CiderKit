@@ -1,5 +1,5 @@
-public final class AssetAnimation: Codable {
-    
+public struct AssetAnimation: Codable, Sendable {
+
     enum CodingKeys: String, CodingKey {
         case animationTracks = "tracks"
     }
@@ -14,7 +14,7 @@ public final class AssetAnimation: Codable {
     
     public init() { }
     
-    public required init(from decoder: Decoder) throws {
+    public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         
         let tracksContainer = try container.nestedContainer(keyedBy: AssetAnimationTrackIdentifier.self, forKey: .animationTracks)
@@ -41,19 +41,19 @@ public final class AssetAnimation: Codable {
         return animationTracks[identifier] != nil
     }
     
-    public func removeAnimationTracks(for elementUUID: UUID) {
+    public mutating func removeAnimationTracks(for elementUUID: UUID) {
         animationTracks = animationTracks.filter { $0.key.elementUUID != elementUUID }
         refreshReferencedElementUUIDs()
     }
     
-    private func refreshReferencedElementUUIDs() {
+    private mutating func refreshReferencedElementUUIDs() {
         referenceElementUUIDs.removeAll()
         for (identifier, _) in animationTracks {
             referenceElementUUIDs.insert(identifier.elementUUID)
         }
     }
 
-    public func remapElementUUIDs(map: [UUID: UUID]) {
+    public mutating func remapElementUUIDs(map: [UUID: UUID]) {
         let oldTrackIdentifiers = animationTracks.keys
         for oldIdentifier in oldTrackIdentifiers {
             let oldUUID = oldIdentifier.elementUUID
