@@ -132,7 +132,7 @@ class AssetDatabaseView: NSStackView, NSCollectionViewDelegate, NSCollectionView
             }
             while name == nil
 
-            let clonedAsset = AssetDescription(other: selectedAsset)
+            let clonedAsset = selectedAsset
             clonedAsset.name = name!
             database.assets.append(clonedAsset)
 

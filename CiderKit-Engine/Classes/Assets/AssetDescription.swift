@@ -1,6 +1,6 @@
 import SpriteKit
 
-public struct AssetDescription: Sendable, Identifiable, Codable {
+public final class AssetDescription: Identifiable, Encodable {
 
     enum CodingKeys: String, CodingKey {
         case uuid
@@ -14,7 +14,7 @@ public struct AssetDescription: Sendable, Identifiable, Codable {
     
     public var id: UUID { uuid }
 
-    public var databaseKey: String = ""
+    public let databaseKey: String
     public private(set) var uuid: UUID
     public var name: String
     
@@ -38,33 +38,9 @@ public struct AssetDescription: Sendable, Identifiable, Codable {
         rootElement = TransformAssetElement(name: "root")
     }
 
-    public init(other assetDescription: AssetDescription) {
-        uuid = UUID()
+    init(from container: KeyedDecodingContainer<CodingKeys>, within databaseKey: String) throws {
+        self.databaseKey = databaseKey
 
-        name = assetDescription.name
-        databaseKey = assetDescription.databaseKey
-
-        footprint = assetDescription.footprint
-
-        let encoder = JSONEncoder()
-        let encodedValue = try! encoder.encode(assetDescription)
-
-        let decoder = JSONDecoder()
-        let clonedAssetDescription = try! decoder.decode(AssetDescription.self, from: encodedValue)
-
-        animations = clonedAssetDescription.animations
-        rootElement = clonedAssetDescription.rootElement
-
-        var map = [UUID: UUID]()
-        rootElement.renewUUIDs(map: &map)
-        for (_, animation) in animations {
-            animation.remapElementUUIDs(map: map)
-        }
-    }
-
-    public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        
         uuid = try container.decode(UUID.self, forKey: .uuid)
         name = try container.decode(String.self, forKey: .name)
         footprint = (try container.decodeIfPresent(SIMD2<UInt32>.self, forKey: .footprint)) ?? SIMD2(1, 1)

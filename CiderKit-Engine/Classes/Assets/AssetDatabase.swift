@@ -35,8 +35,8 @@ public struct AssetDatabase: Sendable, Identifiable, Codable, CustomStringConver
         assets = []
         var assetsContainer = try container.nestedUnkeyedContainer(forKey: .assets)
         while !assetsContainer.isAtEnd {
-            let assetDescription = try assetsContainer.decode(AssetDescription.self)
-            assetDescription.databaseKey = id
+            let subContainer = try assetsContainer.nestedContainer(keyedBy: AssetDescription.CodingKeys.self)
+            let assetDescription = try AssetDescription(from: subContainer, within: id)
             assets.append(assetDescription)
         }
     }
