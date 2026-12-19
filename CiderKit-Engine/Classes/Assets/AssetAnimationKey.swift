@@ -1,12 +1,14 @@
 import SpriteKit
+import CiderKitMacros
 import CiderKit_Tween
 
 public enum AssetAnimationKeyError: Error {
     case noDefinedValue
 }
 
-public final class AssetAnimationKey: Codable {
-    
+@MutableStruct
+public struct AssetAnimationKey: Sendable, Codable {
+
     enum CodingKeys: String, CodingKey {
         case frame = "frame"
         case bool = "b"
@@ -22,67 +24,19 @@ public final class AssetAnimationKey: Codable {
         case components = "cmp"
     }
     
-    public var frame: UInt
-    
-    public private(set) var boolValue: Bool? = nil
-    public private(set) var floatValue: Float? = nil
-    public private(set) var colorValue: CGColor? = nil
-    public private(set) var stringValue: String? = nil
-    
-    public var maintainValue: Bool = false
-    public var timingInterpolation: Easing = .linear
+    public let frame: UInt
+
+    @MutatingProperty @MutableStructOptional(defaultValue: "nil", keepValueDuringMutation: false) public let boolValue: Bool?
+    @MutatingProperty @MutableStructOptional(defaultValue: "nil", keepValueDuringMutation: false) public let floatValue: Float?
+    @MutatingProperty @MutableStructOptional(defaultValue: "nil", keepValueDuringMutation: false) public let colorValue: CGColor?
+    @MutatingProperty @MutableStructOptional(defaultValue: "nil", keepValueDuringMutation: false) public let stringValue: String?
+
+    @MutatingProperty @MutableStructOptional(defaultValue: "false") public let maintainValue: Bool
+    @MutatingProperty @MutableStructOptional(defaultValue: ".linear") public let timingInterpolation: Easing
 
     public var time: TimeInterval { AssetAnimationTrack.frameTime * Double(frame) }
     
-    public init(frame: UInt, boolValue: Bool) {
-        self.frame = frame
-        self.boolValue = boolValue
-    }
-    
-    public init(frame: UInt, floatValue: Float) {
-        self.frame = frame
-        self.floatValue = floatValue
-    }
-    
-    public init(frame: UInt, colorValue: CGColor) {
-        self.frame = frame
-        self.colorValue = colorValue
-    }
-    
-    public init(frame: UInt, stringValue: String) {
-        self.frame = frame
-        self.stringValue = stringValue
-    }
-    
-    public func set(boolValue: Bool) {
-        self.boolValue = boolValue
-        floatValue = nil
-        colorValue = nil
-        stringValue = nil
-    }
-    
-    public func set(floatValue: Float) {
-        self.floatValue = floatValue
-        boolValue = nil
-        colorValue = nil
-        stringValue = nil
-    }
-    
-    public func set(colorValue: CGColor) {
-        self.colorValue = colorValue
-        boolValue = nil
-        floatValue = nil
-        stringValue = nil
-    }
-    
-    public func set(stringValue: String) {
-        self.stringValue = stringValue
-        boolValue = nil
-        floatValue = nil
-        colorValue = nil
-    }
-    
-    public required init(from decoder: Decoder) throws {
+    public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         
         frame = try container.decode(UInt.self, forKey: .frame)
@@ -91,9 +45,15 @@ public final class AssetAnimationKey: Codable {
         
         if container.contains(.bool) {
             boolValue = try container.decode(Bool.self, forKey: .bool)
+            floatValue = nil
+            colorValue = nil
+            stringValue = nil
         }
         else if container.contains(.float) {
+            boolValue = nil
             floatValue = try container.decode(Float.self, forKey: .float)
+            colorValue = nil
+            stringValue = nil
         }
         else if container.contains(.color) {
             let colorContainer = try container.nestedContainer(keyedBy: ColorCodingKeys.self, forKey: .color)
@@ -103,9 +63,15 @@ public final class AssetAnimationKey: Codable {
             while !componentsContainer.isAtEnd {
                 components.append(try componentsContainer.decode(CGFloat.self))
             }
+            boolValue = nil
+            floatValue = nil
             colorValue = CGColor(colorSpace: CGColorSpace(name: colorSpaceName as CFString)!, components: components)!
+            stringValue = nil
         }
         else if container.contains(.string) {
+            boolValue = nil
+            floatValue = nil
+            colorValue = nil
             stringValue = try container.decode(String.self, forKey: .string)
         }
         else {
@@ -143,7 +109,7 @@ public final class AssetAnimationKey: Codable {
         }
     }
 
-    class func getInterpolatedValue(at frame: UInt, from firstKey: AssetAnimationKey?, to secondKey: AssetAnimationKey?) -> Any? {
+    static func getInterpolatedValue(at frame: UInt, from firstKey: AssetAnimationKey?, to secondKey: AssetAnimationKey?) -> Any? {
         let firstKeyMaintainsValue = firstKey?.maintainValue ?? false
         
         if firstKey == nil {
@@ -161,7 +127,7 @@ public final class AssetAnimationKey: Codable {
         }
     }
     
-    class func getInterpolatedValue(ratio: Float, from firstKey: AssetAnimationKey, to secondKey: AssetAnimationKey) -> Any? {
+    static func getInterpolatedValue(ratio: Float, from firstKey: AssetAnimationKey, to secondKey: AssetAnimationKey) -> Any? {
         guard ratio >= 0 && ratio <= 1 else { return nil }
         
         if let firstKeyBoolValue = firstKey.boolValue {

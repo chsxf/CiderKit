@@ -156,7 +156,7 @@ open class SpriteAssetElementInstance: BaseAssetElementInstance<SpriteAssetEleme
     }
     
     public override func buildSKActions(for track: AssetAnimationTrack, from key1: AssetAnimationKey, to key2: AssetAnimationKey, duration: TimeInterval) -> [SKAction]? {
-        let adjustedDuration = key1 === track.firstKey ? duration : (duration - AssetAnimationTrack.frameTime)
+        let adjustedDuration = key1.frame == track.firstKey?.frame ? duration : (duration - AssetAnimationTrack.frameTime)
         let timeBetweenKeys = key2.time - key1.time
         let partialTimeScaling: Float? = duration < timeBetweenKeys ? Float(duration / timeBetweenKeys) : nil
         

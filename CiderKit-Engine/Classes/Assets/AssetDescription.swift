@@ -1,6 +1,6 @@
 import SpriteKit
 
-public final class AssetDescription: Identifiable, Encodable {
+public struct AssetDescription: Identifiable, Encodable {
 
     enum CodingKeys: String, CodingKey {
         case uuid
@@ -123,10 +123,10 @@ public final class AssetDescription: Identifiable, Encodable {
         return AssetElementAnimationSnapshot(frame: frame, element: element, animatedValues: animatedValues)
     }
     
-    public final func canAddAsset(_ locator: AssetLocator) -> Bool {
+    public func canAddAsset(_ locator: AssetLocator) -> Bool {
         guard let addedAssetDescription = locator.assetDescription else { return false }
         
-        if addedAssetDescription === self {
+        if addedAssetDescription.uuid == uuid {
             return false
         }
         
@@ -149,11 +149,11 @@ public final class AssetDescription: Identifiable, Encodable {
         return references
     }
 
-    public func replace(element uuid: UUID, with newElement: any AssetElement) {
+    public mutating func replace(element uuid: UUID, with newElement: any AssetElement) {
         rootElement.replaceInChildren(elementUUID: uuid, newElement: newElement)
     }
 
-    public func remove(element uuid: UUID) {
+    public mutating func remove(element uuid: UUID) {
         rootElement.removeInChildren(elementUUID: uuid)
     }
 
