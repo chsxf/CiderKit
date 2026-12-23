@@ -8,7 +8,11 @@ public enum AssetDatabaseErrors: String, Error {
 
 public final class AssetDatabases {
 
-    public static var assetDatabases: [String: AssetDatabase] = [:]
+    private static let assetDatabasesLock: OSAllocatedUnfairLock<[String: AssetDatabase]> = OSAllocatedUnfairLock(initialState: [:])
+    public static var assetDatabases: [String: AssetDatabase] {
+        get { assetDatabasesLock.withLock { $0 } }
+        set { assetDatabasesLock.withLock { $0 = newValue }}
+    }
 
     public static var defaultAssetDatabase: AssetDatabase? {
         assetDatabase(forId: AssetDatabase.defaultDatabaseId)

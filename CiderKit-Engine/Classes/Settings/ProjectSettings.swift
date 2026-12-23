@@ -1,6 +1,6 @@
 import Foundation
 
-public struct ProjectSettings: Codable {
+public struct ProjectSettings: Codable, Sendable {
     public let targetResolutionWidth: Int
     public let targetResolutionHeight: Int
     
