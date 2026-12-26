@@ -1,3 +1,7 @@
+#if os(macOS)
+import AppKit
+#endif
+
 @MainActor
 public final class AppCore {
 
@@ -9,6 +13,12 @@ public final class AppCore {
 
     private var interactionContextStack = [InteractionContextStackData]()
     
+    public static var gameView: RuntimeGameView? {
+        #if os(macOS)
+        NSApplication.shared.keyWindow?.contentView as? RuntimeGameView
+        #endif
+    }
+
     public func moveTo<T: InteractionContext>(interactionContext contextClass: T.Type, withStategy strategy: InteractionContextFocusStrategy = InteractionContextFocusStrategy.replaceCurrent) async throws {
         if transitioning {
             throw InteractionContextError.alreadyTransitioning
