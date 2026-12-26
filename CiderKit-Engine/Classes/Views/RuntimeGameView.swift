@@ -245,7 +245,7 @@ open class RuntimeGameView: LitSceneView {
     }
 #endif // os(macOS)
 
-    private func pickMapCell() async -> MapCellComponent? {
+    private func pickMapCell() async -> MapCellLocator? {
         var pointerUpEventData: PointerEventData? = nil
 
         for await eventData in NotificationCenter.default.notifications(named: .pointerUp).map({ $0.userInfo?[Self.eventDataUserInfo] as? PointerEventData }) {
@@ -254,10 +254,10 @@ open class RuntimeGameView: LitSceneView {
         }
 
         let locationInScene = gameScene.convertPoint(fromView: pointerUpEventData!.pointInView)
-        return map.raycastMapCell(at: locationInScene)
+        return map.raycastMapCell(at: locationInScene)?.toLocator()
     }
 
-    private func pickAsset() async -> AssetComponent? {
+    private func pickAsset() async -> AssetPlacementDescription? {
         var pointerUpEventData: PointerEventData? = nil
 
         for await eventData in NotificationCenter.default.notifications(named: .pointerUp).map({ $0.userInfo?[Self.eventDataUserInfo] as? PointerEventData }) {
@@ -266,7 +266,7 @@ open class RuntimeGameView: LitSceneView {
         }
 
         let locationInScene = gameScene.convertPoint(fromView: pointerUpEventData!.pointInView)
-        return map.raycastAsset(at: locationInScene)
+        return map.raycastAsset(at: locationInScene)?.placement.placementDescription
     }
 
     public nonisolated static func notificationToPointerEventData(_ notif: NotificationCenter.Notifications.Element) -> GameViewPointerEventData? {

@@ -25,6 +25,11 @@ open class MapCellComponent: GKComponent
     }
 
     @MainActor
+    public func toLocator() -> MapCellLocator {
+        MapCellLocator(region: region?.regionDescription, position: position)
+    }
+
+    @MainActor
     public func contains(sceneCoordinates: ScenePosition) -> Bool {
         getContainedWorldPosition(sceneCoordinates: sceneCoordinates) != nil
     }
