@@ -1,7 +1,7 @@
 import AppKit
 import CiderKit_Engine
 
-public class BaseAssetElementView<T: AssetElement>: NSStackView, NSTextFieldDelegate, FloatFieldDelegate, IntFieldDelegate, AssetElementView {
+public class BaseAssetElementView<T: AssetElement>: NSStackView, NSTextFieldDelegate, @MainActor FloatFieldDelegate, @MainActor IntFieldDelegate, @MainActor AssetElementView {
 
     var assetDescription: AssetDescription? = nil
 

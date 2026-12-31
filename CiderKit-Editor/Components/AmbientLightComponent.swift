@@ -1,7 +1,8 @@
 import GameplayKit
 import CiderKit_Engine
 
-class AmbientLightComponent: GKComponent, Selectable, EditableComponentDelegate {
+@MainActor
+class AmbientLightComponent: GKComponent, @MainActor Selectable, @MainActor EditableComponentDelegate {
     
     let lightImplementation: AmbientLight
     
@@ -13,7 +14,7 @@ class AmbientLightComponent: GKComponent, Selectable, EditableComponentDelegate 
         return view
     }
 
-    fileprivate var notificationTask: Task<Void, Never>? = nil
+    fileprivate var notificationTask: Task<Void, any Error>? = nil
 
     fileprivate init(from lightImplementation: AmbientLight) {
         self.lightImplementation = lightImplementation
@@ -30,19 +31,11 @@ class AmbientLightComponent: GKComponent, Selectable, EditableComponentDelegate 
         notificationTask?.cancel()
     }
 
-    private func setupNotifications() -> Task<Void, Never> {
+    private func setupNotifications() -> Task<Void, any Error> {
         Task {
-            await withThrowingTaskGroup { group in
-                group.addTask {
-                    for await _ in self.lightImplementation.updated {
-                        try Task.checkCancellation()
-                        await MainActor.run {
-                            if let editableComponent = self.entity?.component(ofType: EditableComponent.self) {
-                                editableComponent.invalidate()
-                            }
-                        }
-                    }
-                }
+            for await _ in self.lightImplementation.updated {
+                try Task.checkCancellation()
+                self.invalidate()
             }
         }
     }
@@ -56,7 +49,13 @@ class AmbientLightComponent: GKComponent, Selectable, EditableComponentDelegate 
     func hovered() { }
     
     func departed() { }
-    
+
+    func invalidate() {
+        if let editableComponent = self.entity?.component(ofType: EditableComponent.self) {
+            editableComponent.invalidate()
+        }
+    }
+
     func validate() -> Bool {
         return true
     }

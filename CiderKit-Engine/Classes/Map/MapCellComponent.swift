@@ -1,5 +1,6 @@
 import GameplayKit
 
+@MainActor
 open class MapCellComponent: GKComponent
 {
     public private(set) weak var region: MapRegionNode?

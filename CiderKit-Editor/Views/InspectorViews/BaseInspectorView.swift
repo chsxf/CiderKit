@@ -40,8 +40,8 @@ class BaseInspectorView: NSView {
         Task {
             await withThrowingTaskGroup { group in
                 group.addTask {
-                    if let updatableObject = await self.updatableObject {
-                        for await _ in updatableObject.updated {
+                    if let stream = await MainActor.run(body: { self.updatableObject?.updated }) {
+                        for await _ in stream {
                             try Task.checkCancellation()
                             await MainActor.run {
                                 self.updateContent()

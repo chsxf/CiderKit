@@ -2,7 +2,8 @@ import Foundation
 import GameplayKit
 import CiderKit_Engine
 
-class DirectionalLightComponent: GKComponent, Selectable, EditableComponentDelegate, BaseLightComponent {
+@MainActor
+class DirectionalLightComponent: GKComponent, @MainActor Selectable, @MainActor EditableComponentDelegate, @MainActor BaseLightComponent {
 
     let lightImplementation: DirectionalLight
     
@@ -17,7 +18,7 @@ class DirectionalLightComponent: GKComponent, Selectable, EditableComponentDeleg
     }
 
     fileprivate var lightNode: DirectionalLightNode? { entity?.component(ofType: GKSKNodeComponent.self)?.node as? DirectionalLightNode }
-    fileprivate var notificationTask: Task<Void, Never>? = nil
+    fileprivate var notificationTask: Task<Void, any Error>? = nil
 
     fileprivate init(from lightImplementation: DirectionalLight) {
         self.lightImplementation = lightImplementation
@@ -34,19 +35,11 @@ class DirectionalLightComponent: GKComponent, Selectable, EditableComponentDeleg
         notificationTask?.cancel()
     }
 
-    fileprivate func setupNotifications() -> Task<Void, Never> {
+    fileprivate func setupNotifications() -> Task<Void, any Error> {
         Task {
-            await withThrowingTaskGroup { group in
-                group.addTask {
-                    for await _ in self.lightImplementation.updated {
-                        try Task.checkCancellation()
-                        await MainActor.run {
-                            if let editableComponent = self.entity?.component(ofType: EditableComponent.self) {
-                                editableComponent.invalidate()
-                            }
-                        }
-                    }
-                }
+            for await _ in self.lightImplementation.updated {
+                try Task.checkCancellation()
+                self.invalidate()
             }
         }
     }
@@ -91,7 +84,13 @@ class DirectionalLightComponent: GKComponent, Selectable, EditableComponentDeleg
         
         return newEntity
     }
-    
+
+    func invalidate() {
+        if let editableComponent = self.entity?.component(ofType: EditableComponent.self) {
+            editableComponent.invalidate()
+        }
+    }
+
     func validate() -> Bool {
         guard let directionalLight = lightNode else {
             return false

@@ -2,7 +2,7 @@ import AppKit
 import CiderKit_Engine
 import CoreGraphics
 
-public class SpriteAssetElementView : BaseAssetElementView<SpriteAssetElement>, LabelledColorWellDelegate, FloatSliderDelegate {
+public class SpriteAssetElementView : BaseAssetElementView<SpriteAssetElement>, @MainActor LabelledColorWellDelegate, @MainActor FloatSliderDelegate {
 
     private let xWorldOffsetField: FloatField
     private let yWorldOffsetField: FloatField

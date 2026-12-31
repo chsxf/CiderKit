@@ -1,7 +1,7 @@
 import AppKit
 import CiderKit_Engine
 
-class AmbientLightInspector: BaseTypedInspectorView<AmbientLight>, LabelledColorWellDelegate {
+class AmbientLightInspector: BaseTypedInspectorView<AmbientLight>, @MainActor LabelledColorWellDelegate {
 
     private let colorWell: LabelledColorWell
     

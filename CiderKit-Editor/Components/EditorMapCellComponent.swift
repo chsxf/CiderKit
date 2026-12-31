@@ -3,7 +3,8 @@ import CiderKit_Engine
 import SpriteKit
 import GameplayKit
 
-class EditorMapCellComponent: MapCellComponent, @MainActor Selectable, UpdatableObject {
+@MainActor
+class EditorMapCellComponent: MapCellComponent, @MainActor Selectable, @MainActor UpdatableObject {
 
     typealias MapCellEventData = (stream: AsyncStream<Void>, continuation: AsyncStream<Void>.Continuation)
 
